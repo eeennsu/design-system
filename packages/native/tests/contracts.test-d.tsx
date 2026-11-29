@@ -24,6 +24,7 @@ import {
   Callout,
   Card,
   Chip,
+  Divider,
   Icon,
   Input,
   Label,
@@ -67,6 +68,7 @@ describe("C-17 맵 동등성", () => {
       | "Link"
       | "Callout"
       | "Stepper"
+      | "Divider"
     >();
   });
 
@@ -133,8 +135,8 @@ describe("AC-11a · AC-12 · AC-15 없어야 할 것", () => {
     expectTypeOf<Extract<AllKeys, "style" | "as" | "render" | "asChild">>().toEqualTypeOf<never>();
   });
 
-  it("number 타입 prop 이 없다(C-14)", () => {
-    expectTypeOf<NumberPropNames>().toEqualTypeOf<never>();
+  it("number 타입 prop 은 Text numberOfLines 하나뿐이다(C-14 R29 예외)", () => {
+    expectTypeOf<NumberPropNames>().toEqualTypeOf<"numberOfLines">();
   });
 
   it("전 컴포넌트가 className 을 받는다(C-15)", () => {
@@ -223,5 +225,14 @@ describe("AC-14 · AC-15a 잘못된 사용은 타입 에러다", () => {
     assertType(<Label>{<Text>x</Text>}</Label>);
     // @ts-expect-error Badge 도 같다
     assertType(<Badge>{<Text>x</Text>}</Badge>);
+  });
+});
+
+describe("R29 Divider · numberOfLines", () => {
+  it("Text 는 numberOfLines 를 받고 Divider 는 children 을 받지 않는다", () => {
+    assertType(<Text numberOfLines={1}>x</Text>);
+    assertType(<Divider className="my-4" />);
+    // @ts-expect-error Divider 는 children 을 받지 않는다
+    assertType(<Divider>{<Text>x</Text>}</Divider>);
   });
 });

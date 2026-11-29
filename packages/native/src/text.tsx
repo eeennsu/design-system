@@ -40,10 +40,12 @@ export const Text: FC<TextProps> = ({
   tone = "default",
   size = "md",
   heading,
+  numberOfLines,
   className,
 }) => (
   <RNText
     accessibilityRole={heading ? "header" : undefined}
+    numberOfLines={numberOfLines}
     className={cn("font-sans", tones[tone], steps[size], className)}
   >
     {children}

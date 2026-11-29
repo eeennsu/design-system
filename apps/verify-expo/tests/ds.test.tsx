@@ -15,6 +15,7 @@ import {
   Callout,
   Card,
   Chip,
+  Divider,
   Icon,
   Input,
   Label,
@@ -562,5 +563,27 @@ describe("R28 Text tone · 스텝 · 화면", () => {
     expect(screen.getByText("프로필 내용")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: /완료/ }));
     expect(screen.getByText("계정 내용")).toBeTruthy();
+  });
+});
+
+describe("R29 Divider · numberOfLines", () => {
+  test("Divider 는 1px 선이고 보조 기술에서 숨는다", async () => {
+    await mount(<Divider />);
+    expect(rootStyle()).toMatchObject({ borderBottomWidth: 1, borderColor: "#e5e7eb", alignSelf: "stretch" });
+    const tree = screen.toJSON();
+    expect((tree as { props: Record<string, unknown> }).props).toMatchObject({
+      accessibilityElementsHidden: true,
+      importantForAccessibility: "no-hide-descendants",
+    });
+  });
+  test("Divider className 병합", async () => {
+    await mount(<Divider className="my-4" />);
+    expect(rootStyle()).toMatchObject({ marginBlock: 16 });
+  });
+  test("Text numberOfLines 는 RN Text 로 간다", async () => {
+    await mount(<Text numberOfLines={1}>긴 가맹점 이름</Text>);
+    expect(screen.getByText("긴 가맹점 이름").props.numberOfLines).toBe(1);
+    await mount(<Text>줄 수 없음</Text>);
+    expect(screen.getByText("줄 수 없음").props.numberOfLines).toBeUndefined();
   });
 });

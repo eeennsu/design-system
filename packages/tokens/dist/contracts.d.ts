@@ -135,6 +135,8 @@ export type Contracts<P extends Platform> = {
         tone?: Tone;
         size?: TypographyStep;
         heading?: "1" | "2" | "3";
+        /** 줄 수라는 배치 지시라 C-14 의 예외다(R29). 데이터 값 number prop(Progress 등, R25 보류)은 이 예외가 아니다. */
+        numberOfLines?: number;
         className?: string;
     };
     Stack: {
@@ -175,12 +177,16 @@ export type Contracts<P extends Platform> = {
         onValueChange?: (value: string) => void;
         className?: string;
     };
+    /** 가로 구분선(R29). 1px `border.default` 선이고 꾸밈이라 보조 기술에서 숨긴다. */
+    Divider: {
+        className?: string;
+    };
 };
 /**
- * RN 구현 14개. v1 핵심 5개(AC-20)에 Textarea · Label · Badge · Box(구현 노트 N-16)와
- * Chip · Icon(N-17), Link · Callout · Stepper(R28)을 더했다. 오버레이 · Form · ButtonGroup 은 v2.
+ * RN 구현 15개. v1 핵심 5개(AC-20)에 Textarea · Label · Badge · Box(구현 노트 N-16)와
+ * Chip · Icon(N-17), Link · Callout · Stepper(R28), Divider(R29)를 더했다. 오버레이 · Form · ButtonGroup 은 v2.
  */
-export declare const nativeComponents: readonly ["Button", "Input", "Textarea", "Label", "Card", "Badge", "Chip", "Icon", "Text", "Stack", "Box", "Link", "Callout", "Stepper"];
+export declare const nativeComponents: readonly ["Button", "Input", "Textarea", "Label", "Card", "Badge", "Chip", "Icon", "Text", "Stack", "Box", "Link", "Callout", "Stepper", "Divider"];
 export type NativeKey = (typeof nativeComponents)[number];
 export {};
 //# sourceMappingURL=contracts.d.ts.map

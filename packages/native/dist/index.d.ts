@@ -4,6 +4,7 @@ import { Button } from "./button.js";
 import { Callout } from "./callout.js";
 import { Card } from "./card.js";
 import { Chip } from "./chip.js";
+import { Divider } from "./divider.js";
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { Label } from "./label.js";
@@ -12,7 +13,7 @@ import { Stack } from "./stack.js";
 import { Stepper } from "./stepper.js";
 import { Text } from "./text.js";
 import { Textarea } from "./textarea.js";
-export { Badge, Box, Button, Callout, Card, Chip, Icon, Input, Label, Link, Stack, Stepper, Text, Textarea };
+export { Badge, Box, Button, Callout, Card, Chip, Divider, Icon, Input, Label, Link, Stack, Stepper, Text, Textarea };
 export type { StepItem } from "@eeennsu/tokens";
 export { cn } from "./cn.js";
 /**
@@ -95,6 +96,7 @@ export declare const components: {
         tone?: import("@eeennsu/tokens").Tone;
         size?: import("@eeennsu/tokens").TypographyStep;
         heading?: "1" | "2" | "3";
+        numberOfLines?: number;
         className?: string;
     }>;
     Stack: import("react").FC<{
@@ -130,6 +132,9 @@ export declare const components: {
         value: string;
         reached?: string;
         onValueChange?: (value: string) => void;
+        className?: string;
+    }>;
+    Divider: import("react").FC<{
         className?: string;
     }>;
 };
