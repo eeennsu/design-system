@@ -26,7 +26,7 @@ peer 의존성(`nativewind` · `react-native-css` · `react-native-svg` · `tail
 
 ### 앱이 바꿀 수 있는 것
 
-앱마다 갈리는 축은 색(메인 색과 표면 관계), 모서리, 밀도(간격·글자 크기), 간격 리듬, 화면 구조 다섯이다.
+앱마다 갈리는 축은 색(메인 색 · 표면 관계 · 앱이 더하는 색), 모서리, 밀도(간격·글자 크기), 간격 리듬, 화면 구조 다섯이다.
 
 전역 CSS 에서 DS import **다음 줄**, `@layer` **밖**에 변수를 재선언한다(C-5b · C-5c · C-5d). 재선언할 수 있는 변수는 네 묶음이다. 이 목록은 계약이고 design-flow 가 읽는 자리라 어휘 목록을 옮겨 적지 않는다는 원칙의 예외로 적는다.
 
@@ -104,7 +104,7 @@ RN 은 웹과 블록 구성이 다르다. 색은 **2개** 블록을 쓴다: `:ro
 - Icon 의 그림 크기는 JS 숫자라 밀도를 따라 줄지 않는다. `variant="soft"` 의 원(`size-*`)은 간격 변수를 따라간다.
 - 바닥은 DS 가 강제하지 않는다. 누름 영역이 44px 아래로 내려가면 앱 책임이다. 간격 `1` · `2` 와 `12` 이상은 그대로 두기를 권한다.
 
-**간격 리듬.** 앱이 정하는 것은 어떤 단계를 쓰는가다(C-7a, 알려진 동작 14). 단계 값 자체는 위 "밀도"(C-5d)로 앱이 덮을 수 있다. 간격은 `className`(`p-4`, `gap-6`, `mt-2` 등)으로만 주고, `padding={16}` 같은 prop 은 없다(C-14). 허용 키는 설치된 토큰 CSS 의 `--spacing-*` 가 정한다. 그 밖의 키(`mt-5`, `mt-17`)는 에러가 아니라 클래스가 생성되지 않는 무효다(알려진 동작 1).
+**간격 리듬.** 앱이 정하는 것은 어떤 단계를 쓰는가다(C-7a, 알려진 동작 14). 단계 값 자체는 위 "밀도"(C-5d)로 앱이 덮을 수 있다. 간격은 `className`(`p-4`, `gap-6`, `mt-2` 등)으로만 주고, `padding={16}` 같은 prop 은 없다(C-14). 허용 키는 설치된 토큰 CSS 의 `--spacing-*` 가 정한다. 그 밖의 키(`mt-5`, `mt-17`)는 에러가 아니라 클래스가 생성되지 않는 무효다(알려진 동작 1). 간격 18키 · 글자 7스텝 밖의 새 키(`--spacing-5` 등)를 `@theme` 에 더하지 않는다. 더하면 클래스는 생성되지만 병합(`cn`)이 그 키를 몰라 `px-4 px-5` 처럼 둘이 함께 남는다.
 
 **화면 구조.** 어떤 컴포넌트를 어떤 순서와 배치로 놓는지는 앱이 정한다. 배치의 1순위 수단은 `Stack` · `Box` 이지만 강제는 아니고 `className` 의 레이아웃 유틸리티도 쓴다(C-15). `Stack` 의 배치 prop 은 `direction` · `align` · `justify` · `wrap` 뿐이고, `Box` 는 `children` 과 `className` 만 받는다. 둘 다 `gap` · `padding` prop 은 없다. 컨테이너(Card · Stack · Box)의 자식으로 문자열을 직접 넣을 수 없다. RN `View` 안의 원시 문자열은 크래시하므로 타입이 막는다. 글자는 `Text` 로 감싼다(C-17).
 
@@ -124,7 +124,7 @@ RN 은 웹과 블록 구성이 다르다. 색은 **2개** 블록을 쓴다: `:ro
 
   - `inline` 이 아닌 `@theme` 은 다크 블록을 따라가지 못하고 라이트 값에 머문다. 그래서 `@theme inline` 으로 고정한다.
   - 조건은 둘이다. 이름이 DS semantic 이름(`canvas` · `surface` · `brand` · `fg-*` 등)과 겹치지 않는다. 스킴마다 값이 다르면 `:root` 와 다크 블록 두 곳에 짝으로 쓴다.
-  - 앱 색은 앱 자신의 요소(`View` 등)에 쓴다. DS 컴포넌트의 `className` 에 준 앱 색은 클래스 이름 순서에 따라 이기기도 지기도 한다(Card 에서는 지고 primary Button 에서는 이긴다). 보장하지 않는다. 병합 키 목록에 앱 색이 없어 DS 기본 색과 충돌이 정리되지 않기 때문이다.
+  - 앱 색은 앱 자신의 요소(`View` 등)에 쓴다. DS 컴포넌트의 `className` 에 준 앱 색은 클래스 이름의 알파벳 순서에서 뒤 이름이 이긴다. `className` 에 적는 순서를 바꿔도 결과는 같다. 그래서 앱 색이 이기기도 지기도 한다(Card 에서는 지고 primary Button 에서는 이긴다). 보장하지 않는다. 병합 키 목록에 앱 색이 없어 DS 기본 색과 충돌이 정리되지 않기 때문이다.
 - **shadow 변수와 primitive 변수.** shadow 변수는 재선언 대상이 아니다. primitive 변수(`--ds-*`)는 덮으면 동작하지만 계약 밖이라 이름 안정성이 없다(알려진 동작 13).
 - **스케일 밖 임의값.** `bg-[#333]`, `mt-[13px]` 은 타입도 구조도 막지 못하는 **의도된 탈출구**일 뿐 기본 수단이 아니다(C-14 · C-15, 알려진 동작 3). 간격 키는 `96`(384px)이 상한이라 그보다 큰 고정 폭·높이(`w-100` 등)는 없으므로 `w-full`, `max-w-*`, 임의값을 쓴다(알려진 동작 2).
 
@@ -162,7 +162,7 @@ RN 은 hybrid 가 아니라 **OS 단독**이다(C-20 R24). 루트 `.dark` · `.l
 - 간격 `9`(36px) · `10`(40px)이 늘었다. 0.6.0 에서는 없는 클래스라 조용히 무효였던 `size-9` · `p-10` · `bg-warning` 같은 것이 이제 적용된다. 이미 붙여 둔 곳은 화면이 바뀐다.
 - `Divider` 가 새로 생겼다. prop 은 `className?` 뿐이고 1px `border.default` 가로선이며 보조 기술에서는 숨긴다.
 - `Icon` 에 `variant="plain" | "soft"` 가 생겼다. `soft` 는 원 안에 아이콘을 그리고 지름은 `size` 가 정한다(sm 32 · md 36 · lg 40, `size-8` · `size-9` · `size-10`). 원 채움은 tone 에 따라 brand · success · warning · info · danger 는 `bg-<tone>-subtle`, default · muted 는 `bg-surface-muted` 다. 그림 크기는 JS 숫자라 밀도를 따르지 않지만 원은 따른다.
-- `Icon` 의 `svg` prop 은 아이콘 컴포넌트를 직접 받는다. `name` 과 `svg` 중 정확히 하나만 준다. 앱 아이콘은 `lucide-react-native/icons/<이름>` 경로로 import 한다. 목록 파일에서 import 하면 아이콘 전부가 번들에 든다(구현 노트 F-22).
+- `Icon` 의 `svg` prop 은 아이콘 컴포넌트를 직접 받는다. `name` 과 `svg` 중 정확히 하나만 준다. 앱 아이콘은 `lucide-react-native/icons/<이름>` 경로로 import 한다. 앱이 `lucide-react-native` 를 직접 의존성으로 설치하고 DS 와 같은 버전(`1.41.0`)을 쓴다. DS 의 `dependencies` 라서 pnpm 격리 레이아웃에서는 앱이 import 로 찾지 못한다. 목록 파일에서 import 하면 아이콘 전부가 번들에 든다(구현 노트 F-22).
 - `Text` 에 `numberOfLines?: number` 가 생겼다. RN Text 로 그대로 넘어간다.
 - `@eeennsu/tokens` 에서 웹 계약 export 와 `component` 의 웹 전용 키 일곱(`dialog` · `drawer` · `tooltip` · `table` · `codeBlock` · `tabs` · `collapsible`)이 빠졌다.
 

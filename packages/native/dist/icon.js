@@ -127,8 +127,7 @@ const frameMapping = {
     className: { target: "style", nativeStyleMapping: { color: "color" } },
 };
 /**
- * 단독 아이콘(구현 노트 N-17). RN 에는 글자색 상속이 없어 색을 `tone` 으로 아이콘 자신이 갖는다 —
- * 웹도 같은 방식이라 같은 className 이 같은 결과를 낸다(AC-25).
+ * 단독 아이콘(구현 노트 N-17). RN 에는 글자색 상속이 없어 색을 `tone` 으로 아이콘 자신이 갖는다.
  * `label` 이 있으면 이름을 가진 그림(`image`)이고, 없거나 빈 문자열이면 꾸밈이라 보조 기술에서 숨긴다.
  *
  * `variant="soft"` 는 tone 채움 원이다. 지름은 `size-*`(간격 토큰)로 정해 C-5d 밀도 재선언을 따라 줄지만,

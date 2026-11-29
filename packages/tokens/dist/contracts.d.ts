@@ -125,7 +125,7 @@ export type Contracts<P extends Platform> = {
         ref?: Ref<FocusHandle>;
     } & Press;
     /**
-     * 단독 아이콘(N-17). 이름 문자열만 받고 플랫폼 분기는 DS 안에 둔다(C-7c). 색은 Text 와 같은
+     * 단독 아이콘(N-17). `name`(이름 문자열) 또는 `svg` 중 하나를 받고 플랫폼 분기는 DS 안에 둔다(C-7c). 색은 Text 와 같은
      * `tone` 이다. `label` 이 있으면 의미 있는 그림으로 읽히고, 없으면 꾸밈이라 보조 기술에서 숨긴다.
      * `svg` 는 앱이 준 아이콘 컴포넌트다(`name` 과 함께 줄 수 없다). `variant="soft"` 는 tone 채움 원이다(R29).
      * 두 갈래가 `name` · `svg` 를 모두 선언해야 한다 — `keyof` 는 유니온의 공통 키만 보므로 한 갈래에만
