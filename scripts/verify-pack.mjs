@@ -5,10 +5,10 @@
  * 그래서 실제 타르볼을 만들어 **워크스페이스 밖** 임시 디렉터리에서 설치하고 검증 앱을 다시 돌린다.
  *
  * 워크스페이스 밖에서 하는 이유(plan v2 F-11): `pnpm pack` 이 `workspace:*` 를 실제 버전으로
- * 치환하므로 web 타르볼은 `@eeennsu/tokens@0.1.0` 을 npm 에서 찾다 실패한다. 루트
- * `pnpm.overrides` 로 풀면 워크스페이스 소스 `packages/web` 까지 타르볼 사본으로 바뀐다.
+ * 치환하므로 native 타르볼은 `@eeennsu/tokens@0.1.0` 을 npm 에서 찾다 실패한다. 루트
+ * `pnpm.overrides` 로 풀면 워크스페이스 소스 `packages/native` 까지 타르볼 사본으로 바뀐다.
  *
- * 사용법: pnpm verify:pack [앱이름 ...]   (기본값: verify-next verify-vite verify-expo)
+ * 사용법: pnpm verify:pack [앱이름 ...]   (기본값: verify-expo)
  *
  * T-R1 이 native 타르볼과 `verify-expo` 를 더했다. 앱마다 자기가 선언한 DS 의존성만 바꾼다.
  */
@@ -20,10 +20,10 @@ import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const apps = process.argv.slice(2);
-const targets = apps.length > 0 ? apps : ["verify-next", "verify-vite", "verify-expo"];
+const targets = apps.length > 0 ? apps : ["verify-expo"];
 
-/** publish 대상 3패키지. lockstep 이라 항상 함께 낸다(§5.3). */
-const packages = ["tokens", "web", "native"];
+/** publish 대상 2패키지. lockstep 이라 항상 함께 낸다(§5.3). */
+const packages = ["tokens", "native"];
 
 /** `file:` 스펙과 pnpm 인자에는 슬래시 경로를 쓴다 — Windows 역슬래시는 이스케이프로 먹힌다. */
 const slash = (path) => path.split("\\").join("/");
@@ -90,7 +90,7 @@ for (const name of packages) {
   );
 }
 
-for (const name of ["web", "native"]) {
+for (const name of ["native"]) {
   const manifest = JSON.parse(
     capture("tar", ["-xzOf", basename(tarballs[name]), "package/package.json"], scratch),
   );
@@ -115,7 +115,7 @@ for (const app of targets) {
 
   const manifest = JSON.parse(readFileSync(join(copy, "package.json"), "utf8"));
   let replaced = 0;
-  for (const name of ["web", "native"]) {
+  for (const name of ["native"]) {
     if (manifest.dependencies?.[`@eeennsu/${name}`]) {
       manifest.dependencies[`@eeennsu/${name}`] = `file:${slash(tarballs[name])}`;
       replaced += 1;
@@ -127,7 +127,7 @@ for (const app of targets) {
   }
   writeFileSync(join(copy, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 
-  // web · native 타르볼 안의 `@eeennsu/tokens@<버전>` 도 타르볼로 풀어준다.
+  // native 타르볼 안의 `@eeennsu/tokens@<버전>` 도 타르볼로 풀어준다.
   // override 는 `pnpm-workspace.yaml` 에 둔다 — 레포 밖에서 corepack 이 고르는 pnpm 11+ 는
   // package.json 의 `pnpm` 필드를 읽지 않는다(구현 노트 F-20). 이 파일이 사본을 워크스페이스
   // 루트로 만들어 상위 디렉터리 탐색도 막으므로 `--ignore-workspace` 는 필요 없다.

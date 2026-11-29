@@ -1,11 +1,11 @@
-// 세 패키지 버전을 한 번에 맞춘다 (lockstep, plan.md §5.3).
+// 두 패키지 버전을 한 번에 맞춘다 (lockstep, plan.md §5.3).
 // 사용법: pnpm version:set 0.2.0
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const PACKAGES = ["tokens", "web", "native"];
+const PACKAGES = ["tokens", "native"];
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-.]+)?$/;
 
 const version = process.argv[2];

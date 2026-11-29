@@ -2,7 +2,7 @@
  * T-T2 빌드 산출물 (AC-3 웹 절 · AC-4 · AC-5).
  *
  * - 커밋된 산출물이 지금 소스로 다시 만든 것과 같은가 (결정성 · 수동 편집 금지)
- * - 래퍼 2종이 같은 토큰 파일을 import 하는가 (AC-3)
+ * - native 래퍼가 같은 토큰 파일을 import 하는가 (AC-3)
  * - semantic 한 줄을 바꾸면 CSS 변수와 RN JS 객체가 함께 바뀌는가 (AC-5)
  */
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -25,18 +25,17 @@ const output = (path: string): string => {
 };
 
 describe("산출물 목록", () => {
-  it("브랜드당 4개 + 공통 1개 = 9개다", () => {
+  it("브랜드당 3개 + 공통 1개 = 7개다", () => {
     expect(outputs.map((entry) => entry.path)).toEqual([
       "tokens/themes/base.css",
-      "web/themes/base.css",
       "native/themes/base.css",
       "tokens/src/brands/base.ts",
       "tokens/themes/bakery.css",
-      "web/themes/bakery.css",
       "native/themes/bakery.css",
       "tokens/src/brands/bakery.ts",
       "tokens/src/generated/values.ts",
     ]);
+    expect(outputs.some((o) => o.path.startsWith("web/"))).toBe(false);
   });
 
   // 스냅샷 대상은 커밋된 산출물 자체다 — 별도 __snapshots__ 사본을 두면 같은 내용이 세 곳에 생긴다.
@@ -55,7 +54,7 @@ describe("산출물 목록", () => {
     });
   }
 
-  it("래퍼 4개도 커밋된 파일과 같다 (두 번 실행 diff 0)", () => {
+  it("래퍼 2개도 커밋된 파일과 같다 (두 번 실행 diff 0)", () => {
     for (const { path, contents } of outputs.filter((entry) => !snapshotted.includes(entry.path))) {
       const onDisk = readFileSync(join(packagesRoot, path), "utf8");
       expect(onDisk, `${path} 가 소스와 어긋난다 — pnpm --filter @eeennsu/tokens build`).toBe(contents);
@@ -64,16 +63,6 @@ describe("산출물 목록", () => {
 });
 
 describe("AC-3 래퍼가 같은 토큰 파일을 import 한다", () => {
-  it("web 래퍼: tailwindcss + 토큰 + dark 변형 + @source", () => {
-    const css = output("web/themes/base.css");
-    expect(css).toContain('@import "tailwindcss";');
-    expect(css).toContain('@import "@eeennsu/tokens/themes/base.css";');
-    expect(css).toContain("@custom-variant dark {");
-    expect(css).toContain("&:where(.dark, .dark *) { @slot; }");
-    expect(css).toContain("&:where(:not(.light, .light *)) { @slot; }");
-    expect(css).toContain('@source "../dist";');
-  });
-
   it("native 래퍼: 같은 토큰 파일. @custom-variant 는 넣지 않는다 (plan v2 F-21)", () => {
     const css = output("native/themes/base.css");
     expect(css).toContain('@import "@eeennsu/tokens/themes/base.css";');
@@ -82,7 +71,6 @@ describe("AC-3 래퍼가 같은 토큰 파일을 import 한다", () => {
   });
 
   it("브랜드마다 자기 토큰 파일을 가리킨다", () => {
-    expect(output("web/themes/bakery.css")).toContain('@import "@eeennsu/tokens/themes/bakery.css";');
     expect(output("native/themes/bakery.css")).toContain('@import "@eeennsu/tokens/themes/bakery.css";');
   });
 });
@@ -130,7 +118,6 @@ describe("T-N0 native 래퍼 다크 · line-height", () => {
 
   it("native 래퍼는 --font-sans 를 RN 패밀리 이름 하나로 다시 낸다 (C-7b R26)", () => {
     expect(output("native/themes/base.css")).toContain("--font-sans: Pretendard;");
-    expect(output("web/themes/base.css")).not.toContain("--font-sans");
   });
 
   it("native 래퍼는 --font-mono 와 3xl · 4xl 배수를 낸다 (R28)", () => {
@@ -140,9 +127,8 @@ describe("T-N0 native 래퍼 다크 · line-height", () => {
     expect(native).toContain(`--text-4xl--line-height: ${56 / 48};`);
   });
 
-  it("토큰 CSS 와 web 래퍼는 무변경이다 — 배수는 native 래퍼에만 있다", () => {
+  it("토큰 CSS 는 무변경이다 — 배수는 native 래퍼에만 있다", () => {
     expect(output("tokens/themes/base.css")).toContain("--text-xl--line-height: 30px;");
-    expect(output("web/themes/base.css")).not.toContain("line-height");
   });
 });
 

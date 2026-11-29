@@ -442,28 +442,6 @@ function tokenCss(source: TokenSource, brand: Brand): string {
   return lines.join("\n");
 }
 
-function webWrapperCss(brand: Brand): string {
-  return [
-    GENERATED,
-    `/* @eeennsu/web — brand: ${brand}. 소비자 공개 경로다(C-3). */`,
-    "",
-    '@import "tailwindcss";',
-    `@import "@eeennsu/tokens/themes/${brand}.css";`,
-    "",
-    "/* 다크모드 hybrid — 루트 클래스가 OS 설정보다 우선한다(C-20). */",
-    "@custom-variant dark {",
-    "  &:where(.dark, .dark *) { @slot; }",
-    "  @media (prefers-color-scheme: dark) {",
-    "    &:where(:not(.light, .light *)) { @slot; }",
-    "  }",
-    "}",
-    "",
-    "/* DS 컴포넌트의 정적 클래스 문자열을 스캔한다(C-3 · C-4 (2)). */",
-    '@source "../dist";',
-    "",
-  ].join("\n");
-}
-
 /**
  * native 래퍼 (T-N0).
  *
@@ -647,7 +625,6 @@ export function buildOutputs(tokensDir: string): Output[] {
   const outputs: Output[] = [];
   for (const brand of BRANDS) {
     outputs.push({ path: `tokens/themes/${brand}.css`, contents: tokenCss(source, brand) });
-    outputs.push({ path: `web/themes/${brand}.css`, contents: webWrapperCss(brand) });
     outputs.push({ path: `native/themes/${brand}.css`, contents: nativeWrapperCss(source, brand) });
     outputs.push({ path: `tokens/src/brands/${brand}.ts`, contents: brandTs(source, brand) });
   }

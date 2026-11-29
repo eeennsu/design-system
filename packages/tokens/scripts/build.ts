@@ -3,7 +3,6 @@
  *
  * 출력:
  *   packages/tokens/themes/<brand>.css        내부 산출물 (C-6)
- *   packages/web/themes/<brand>.css           소비자 공개 래퍼 (C-3)
  *   packages/native/themes/<brand>.css        소비자 공개 래퍼 (C-3)
  *   packages/tokens/src/brands/<brand>.ts     RN 런타임 JS 색 객체 (AC-4)
  *   packages/tokens/src/generated/values.ts   스케일 · twMergeConfig · component recipe
