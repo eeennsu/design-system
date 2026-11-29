@@ -42,6 +42,9 @@ export type ElementChildren = ReactElement | boolean | null | undefined | Elemen
 /** 누름 이벤트는 `onPress` 다(C-12 · C-13). RN 에 `onClick` 이 생기지 않는 것을 AC-13 이 타입으로 검사한다. */
 type Press = { onPress?: () => void };
 
+/** 앱이 Icon 에 직접 주는 아이콘 컴포넌트(R29). tokens 는 lucide 에 의존하지 않는다. */
+export type IconComponent = ComponentType<{ size?: number; color?: string }>;
+
 /**
  * 아이콘 이름 — tokens 가 소유한 큐레이션 유니온 28개(plan D-8). v1 24개에 탭 바 · 날짜용 4개
  * (home · list · chart-pie · calendar)를 더했다(구현 노트 N-17).
@@ -49,9 +52,6 @@ type Press = { onPress?: () => void };
  * lucide 버전이 어긋나면 이름이 갈린다. 이름 추가는 tokens + native 맵 2곳이며
  * 한쪽만 고치면 `Record<IconName, LucideIcon>` 이 컴파일 에러를 낸다.
  */
-/** 앱이 Icon 에 직접 주는 아이콘 컴포넌트(R29). tokens 는 lucide 에 의존하지 않는다. */
-export type IconComponent = ComponentType<{ size?: number; color?: string }>;
-
 export type IconName =
   | "check"
   | "x"

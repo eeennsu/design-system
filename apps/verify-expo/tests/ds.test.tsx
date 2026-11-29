@@ -645,11 +645,8 @@ describe("R29 Icon soft · svg", () => {
         <Icon name="home" variant="soft" />
       </Box>,
     );
-    const tree = screen.toJSON();
-    if (!tree || Array.isArray(tree)) throw new Error("루트가 하나가 아니다");
-    const icon = tree.children?.[0];
-    if (!icon || typeof icon === "string") throw new Error("Icon 이 없다");
-    expect((icon.props as { style: Record<string, unknown> }).style.width).toBe(36);
+    // iconTree 의 `svg` 는 루트의 첫 자식이다 — 여기서는 Box 안의 Icon 루트다.
+    expect(iconTree().svg.props.style.width).toBe(36);
   });
 
   test("plain(기본)은 바탕 · 지름이 없다", async () => {

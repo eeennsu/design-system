@@ -35,6 +35,11 @@ export type ElementChildren = ReactElement | boolean | null | undefined | Elemen
 type Press = {
     onPress?: () => void;
 };
+/** 앱이 Icon 에 직접 주는 아이콘 컴포넌트(R29). tokens 는 lucide 에 의존하지 않는다. */
+export type IconComponent = ComponentType<{
+    size?: number;
+    color?: string;
+}>;
 /**
  * 아이콘 이름 — tokens 가 소유한 큐레이션 유니온 28개(plan D-8). v1 24개에 탭 바 · 날짜용 4개
  * (home · list · chart-pie · calendar)를 더했다(구현 노트 N-17).
@@ -42,11 +47,6 @@ type Press = {
  * lucide 버전이 어긋나면 이름이 갈린다. 이름 추가는 tokens + native 맵 2곳이며
  * 한쪽만 고치면 `Record<IconName, LucideIcon>` 이 컴파일 에러를 낸다.
  */
-/** 앱이 Icon 에 직접 주는 아이콘 컴포넌트(R29). tokens 는 lucide 에 의존하지 않는다. */
-export type IconComponent = ComponentType<{
-    size?: number;
-    color?: string;
-}>;
 export type IconName = "check" | "x" | "plus" | "minus" | "trash" | "pencil" | "search" | "chevron-down" | "chevron-up" | "chevron-left" | "chevron-right" | "arrow-left" | "arrow-right" | "menu" | "settings" | "user" | "mail" | "lock" | "eye" | "eye-off" | "info" | "alert-circle" | "loader" | "external-link" | "home" | "list" | "chart-pie" | "calendar";
 /** Stepper 단계(R28). 지난 · 남은 단계는 `label` 만, 펼친 단계는 `content` 도 보인다. */
 export type StepItem<P extends Platform> = {
