@@ -359,7 +359,7 @@ Task 1 ~ 14 는 `main` 위에서 제자리로 진행했고 태스크마다 리�
 ### N-21. v1 이후 일곱 번째 — 웹 제거 · 밀도 통로 · 앱 색 · Divider · Icon (0.7.0)
 
 2026-11-29 DS 비교 실험 결과로 웹을 레포에서 뺐고, spendback 이 이미 쓰던 밀도 · 앱 색 · 아이콘 패턴을 계약으로 올렸다. 스펙 R29, 근거는 [decisions-r29.md](decisions-r29.md) 다. 다시 연 닫힌 결정은 셋이다(웹 패키지, 간격 · 타이포 앱 단위 불변, 진한 상태 채움).
-Task 16 ~ 25 는 브랜치 `eeennsu/r29` 에서 진행했고 태스크마다 커밋 하나다.
+Task 16 ~ 25 는 브랜치 `eeennsu/r29` 에서 진행했고 태스크마다 커밋 하나와 리뷰 후속 수정이다.
 
 - **웹 제거(Task 16)**: `packages/web` · `apps/verify-next` · `apps/verify-vite` 를 지웠다. 로컬 태그 `web-final-0.6.0` 이 f5d4438 에 있다(npm `0.6.0` 과 같은 소스, **push 하지 않았다** — Task 26 에서 사용자 확인 뒤).
   빌드는 웹 래퍼를 내지 않아 산출물이 7개다. `verify-pack` · `version-set` · CI 는 tokens + native 로 줄였고 Playwright 단계를 뺐다. `docs/assets` 의 웹 스크린샷은 스펙 · 게이트 기록이 가리켜 남겼다
