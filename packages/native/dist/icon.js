@@ -102,6 +102,18 @@ const tones = {
     warning: "text-fg-warning",
     info: "text-fg-info",
 };
+/** soft 원의 지름 — 아이콘 16 · 20 · 24 에 안쪽 여백 8씩. 간격 토큰(`size-*`)이라 C-5d 밀도를 따른다. */
+const softBoxes = { sm: "size-8", md: "size-9", lg: "size-10" };
+/** soft 원의 채움. default · muted 는 중립 채움이다. */
+const softFills = {
+    default: "bg-surface-muted",
+    muted: "bg-surface-muted",
+    danger: "bg-danger-subtle",
+    brand: "bg-brand-subtle",
+    success: "bg-success-subtle",
+    warning: "bg-warning-subtle",
+    info: "bg-info-subtle",
+};
 /**
  * 공개 Icon 의 뼈대. className 이 푼 style(여백 · 배치 · 변형 · 투명도)은 이 View 가 한 번만 받고,
  * lucide 에는 크기와 색만 넘긴다. lucide 는 받은 style 을 svg 와 자식 도형마다 펼치므로, svg 에 직접 주면
@@ -119,14 +131,20 @@ const frameMapping = {
  * 웹도 같은 방식이라 같은 className 이 같은 결과를 낸다(AC-25).
  * `label` 이 있으면 이름을 가진 그림(`image`)이고, 없거나 빈 문자열이면 꾸밈이라 보조 기술에서 숨긴다.
  *
+ * `variant="soft"` 는 tone 채움 원이다. 지름은 `size-*`(간격 토큰)로 정해 C-5d 밀도 재선언을 따라 줄지만,
+ * 안의 아이콘은 JS 숫자라 따라 줄지 않는다. 앱 아이콘은 `svg` 로 주고 `lucide-react-native/icons/<이름>`
+ * 경로로 import 한다(F-22).
+ *
  * 배치 · 변형 · 투명도 클래스는 루트 View(Frame)에 한 번 붙는다. 그림 크기는 `size` prop 이 정한다 —
  * className 의 `size-*` 는 View 칸만 바꾼다(알려진 동작 20).
  */
-export const Icon = ({ name, size = "md", tone = "default", label, className }) => {
+export const Icon = ({ name, svg, size = "md", tone = "default", variant = "plain", label, className }) => {
     const named = Boolean(label);
     return useCssElement(Frame, {
-        className: cn(tones[tone], className),
-        svg: icons[name],
+        className: variant === "soft"
+            ? cn(tones[tone], "items-center justify-center rounded-full", softBoxes[size], softFills[tone], className)
+            : cn(tones[tone], className),
+        svg: svg ?? icons[name],
         size: component.icon.size[size],
         accessible: named,
         accessibilityRole: named ? "image" : undefined,

@@ -26,6 +26,7 @@ import {
   Textarea,
 } from "@eeennsu/native";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react-native";
+import Utensils from "lucide-react-native/icons/utensils";
 import type { ReactElement } from "react";
 import { registerCSS } from "react-native-css/jest";
 
@@ -585,5 +586,90 @@ describe("R29 Divider · numberOfLines", () => {
     expect(screen.getByText("긴 가맹점 이름").props.numberOfLines).toBe(1);
     await mount(<Text>줄 수 없음</Text>);
     expect(screen.getByText("줄 수 없음").props.numberOfLines).toBeUndefined();
+  });
+});
+
+describe("R29 Icon soft · svg", () => {
+  type Node = { type: string; props: Record<string, any>; children?: (Node | string)[] | null };
+  function iconTree(): { root: Node; svg: Node } {
+    const tree = screen.toJSON();
+    if (!tree || Array.isArray(tree)) throw new Error("루트가 하나가 아니다");
+    const svg = tree.children?.[0];
+    if (!svg || typeof svg === "string") throw new Error("svg 가 없다");
+    return { root: tree as Node, svg };
+  }
+  async function baseline(className: string): Promise<unknown> {
+    await mount(<Box className={className}>{null}</Box>);
+    return rootStyle().backgroundColor;
+  }
+
+  test("soft 는 지름 36 원 · brand-subtle 채움 · fg.brand 선이다", async () => {
+    const fill = await baseline("bg-brand-subtle");
+    expect(fill).toBeTruthy();
+    await mount(<Text tone="brand">기준</Text>);
+    const brandFg = rootStyle().color;
+    expect(brandFg).toBeTruthy();
+
+    await mount(<Icon name="home" variant="soft" tone="brand" />);
+    expect(rootStyle()).toMatchObject({ width: 36, height: 36, borderRadius: 9999, backgroundColor: fill });
+    expect(iconTree().svg.props.stroke).toBe(brandFg);
+  });
+
+  test.each([
+    ["sm", 32],
+    ["md", 36],
+    ["lg", 40],
+  ] as const)("soft size=%s 지름은 %i 다", async (size, diameter) => {
+    await mount(<Icon name="home" variant="soft" size={size} />);
+    expect(rootStyle()).toMatchObject({ width: diameter, height: diameter });
+  });
+
+  test.each([
+    ["default", "bg-surface-muted"],
+    ["muted", "bg-surface-muted"],
+    ["danger", "bg-danger-subtle"],
+    ["brand", "bg-brand-subtle"],
+    ["success", "bg-success-subtle"],
+    ["warning", "bg-warning-subtle"],
+    ["info", "bg-info-subtle"],
+  ] as const)("soft tone=%s 채움은 %s 다", async (tone, expected) => {
+    const fill = await baseline(expected);
+    expect(fill).toBeTruthy();
+    await mount(<Icon name="home" variant="soft" tone={tone} />);
+    expect(rootStyle().backgroundColor).toBe(fill);
+  });
+
+  test("세로 부모 안에서도 soft 원의 width 는 숫자 36 이다", async () => {
+    await mount(
+      <Box>
+        <Icon name="home" variant="soft" />
+      </Box>,
+    );
+    const tree = screen.toJSON();
+    if (!tree || Array.isArray(tree)) throw new Error("루트가 하나가 아니다");
+    const icon = tree.children?.[0];
+    if (!icon || typeof icon === "string") throw new Error("Icon 이 없다");
+    expect((icon.props as { style: Record<string, unknown> }).style.width).toBe(36);
+  });
+
+  test("plain(기본)은 바탕 · 지름이 없다", async () => {
+    await mount(<Icon name="home" />);
+    const style = rootStyle();
+    expect(style.backgroundColor).toBeUndefined();
+    expect(style.width).toBeUndefined();
+  });
+
+  test("svg 로 준 아이콘이 그려지고 size · label 이 따른다", async () => {
+    await mount(<Icon svg={Utensils} tone="muted" />);
+    const { svg } = iconTree();
+    expect(svg.type).toBe("RNSVGSvgView");
+    expect(svg.props.stroke).toBe(DS_FG_MUTED_LIGHT);
+    expect(svg.props.width).toBe(20);
+
+    await mount(<Icon svg={Utensils} size="lg" />);
+    expect(iconTree().svg.props.width).toBe(24);
+
+    await mount(<Icon svg={Utensils} label="식비" />);
+    expect(screen.getByRole("image", { name: "식비" })).toBeTruthy();
   });
 });

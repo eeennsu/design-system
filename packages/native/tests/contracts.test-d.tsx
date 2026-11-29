@@ -15,6 +15,7 @@ import type {
   Variant,
 } from "@eeennsu/tokens";
 import { nativeComponents } from "@eeennsu/tokens";
+import Utensils from "lucide-react-native/icons/utensils";
 import type { FC } from "react";
 import { assertType, describe, expectTypeOf, it } from "vitest";
 import {
@@ -176,6 +177,16 @@ describe("AC-14 · AC-15a 잘못된 사용은 타입 에러다", () => {
     // @ts-expect-error 목록에 없는 이름
     assertType(<Icon name="nope" />);
     assertType(<Icon name="chart-pie" tone="muted" />);
+  });
+
+  it("Icon 은 name 이나 svg 중 하나만 받고 variant 는 plain | soft 다(R29)", () => {
+    assertType(<Icon svg={Utensils} tone="brand" variant="soft" />);
+    // @ts-expect-error name 과 svg 는 하나만
+    assertType(<Icon name="home" svg={Utensils} />);
+    // @ts-expect-error 둘 중 하나는 준다
+    assertType(<Icon />);
+    // @ts-expect-error variant 는 plain | soft
+    assertType(<Icon name="home" variant="primary" />);
   });
 
   it("누름 핸들러가 이벤트 인자를 받지 않는다", () => {

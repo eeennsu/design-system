@@ -29,6 +29,10 @@ export declare function Glyph({ name, size, className }: GlyphProps): import("re
  * 웹도 같은 방식이라 같은 className 이 같은 결과를 낸다(AC-25).
  * `label` 이 있으면 이름을 가진 그림(`image`)이고, 없거나 빈 문자열이면 꾸밈이라 보조 기술에서 숨긴다.
  *
+ * `variant="soft"` 는 tone 채움 원이다. 지름은 `size-*`(간격 토큰)로 정해 C-5d 밀도 재선언을 따라 줄지만,
+ * 안의 아이콘은 JS 숫자라 따라 줄지 않는다. 앱 아이콘은 `svg` 로 주고 `lucide-react-native/icons/<이름>`
+ * 경로로 import 한다(F-22).
+ *
  * 배치 · 변형 · 투명도 클래스는 루트 View(Frame)에 한 번 붙는다. 그림 크기는 `size` prop 이 정한다 —
  * className 의 `size-*` 는 View 칸만 바꾼다(알려진 동작 20).
  */

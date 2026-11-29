@@ -13,6 +13,7 @@
     "@eeennsu/native": "workspace:*",
     "expo": "~57.0.20",
     "expo-status-bar": "~57.0.1",
+    "lucide-react-native": "1.41.0",
     "nativewind": "5.0.0-preview.4",
     "react": "19.2.3",
     "react-native": "0.86.3",

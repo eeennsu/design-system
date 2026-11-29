@@ -99,12 +99,13 @@ describe("(3) @source — 통과", () => {
     expect(hasClass(css, "bg-danger")).toBe(true); // Button variant="danger"
     expect(hasClass(css, "rounded-xl")).toBe(true); // Card (R26, 이전 rounded-lg)
     expect(hasClass(css, "border-border-surface")).toBe(true); // Card · Input (R28)
+    expect(hasClass(css, "rounded-full")).toBe(true); // Icon soft (R29)
   });
 
   test("DS 가 쓰지 않는 클래스는 생성되지 않는다", async () => {
     const css = await compileGlobalCss();
-    // rounded-full 은 R28 에서 Badge · Chip 이 rounded-xl 로 바꾼 뒤 DS 가 쓰지 않는다.
-    for (const className of ["p-24", "shadow-lg", "bg-overlay", "rounded-sm", "rounded-full"]) {
+    // rounded-full 은 R28 에서 한 번 빠졌다가 R29 Icon soft 가 다시 쓴다(위 양성 목록).
+    for (const className of ["p-24", "shadow-lg", "bg-overlay", "rounded-sm"]) {
       expect(hasClass(css, className)).toBe(false);
     }
   });

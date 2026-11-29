@@ -14,7 +14,7 @@ import { Stepper } from "./stepper.js";
 import { Text } from "./text.js";
 import { Textarea } from "./textarea.js";
 export { Badge, Box, Button, Callout, Card, Chip, Divider, Icon, Input, Label, Link, Stack, Stepper, Text, Textarea };
-export type { StepItem } from "@eeennsu/tokens";
+export type { IconComponent, StepItem } from "@eeennsu/tokens";
 export { cn } from "./cn.js";
 /**
  * 계약 맵 테스트(C-17)가 보는 객체. 키 집합이 `nativeComponents` 와 같고
@@ -85,12 +85,18 @@ export declare const components: {
         onPress?: () => void;
     }>;
     Icon: import("react").FC<{
-        name: import("@eeennsu/tokens").IconName;
         size?: import("@eeennsu/tokens").ControlSize;
         tone?: import("@eeennsu/tokens").Tone;
+        variant?: "plain" | "soft";
         label?: string;
         className?: string;
-    }>;
+    } & ({
+        name: import("@eeennsu/tokens").IconName;
+        svg?: never;
+    } | {
+        svg: import("@eeennsu/tokens").IconComponent;
+        name?: never;
+    })>;
     Text: import("react").FC<{
         children: string | string[];
         tone?: import("@eeennsu/tokens").Tone;

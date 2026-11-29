@@ -15,7 +15,7 @@ import { Text } from "./text.js";
 import { Textarea } from "./textarea.js";
 
 export { Badge, Box, Button, Callout, Card, Chip, Divider, Icon, Input, Label, Link, Stack, Stepper, Text, Textarea };
-export type { StepItem } from "@eeennsu/tokens";
+export type { IconComponent, StepItem } from "@eeennsu/tokens";
 export { cn } from "./cn.js";
 
 /**

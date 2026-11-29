@@ -1,4 +1,4 @@
-import type { ReactElement, Ref } from "react";
+import type { ComponentType, ReactElement, Ref } from "react";
 /** 구현 플랫폼. R29 에 웹을 뺐다. 매개변수는 호출부(`Contracts<"native">`)를 지키려고 남긴다. */
 export type Platform = "native";
 /** 전역 축 1 — 의도 4개 고정(C-8). 컴포넌트별 부분집합은 Extract 로 좁힌다. */
@@ -42,6 +42,11 @@ type Press = {
  * lucide 버전이 어긋나면 이름이 갈린다. 이름 추가는 tokens + native 맵 2곳이며
  * 한쪽만 고치면 `Record<IconName, LucideIcon>` 이 컴파일 에러를 낸다.
  */
+/** 앱이 Icon 에 직접 주는 아이콘 컴포넌트(R29). tokens 는 lucide 에 의존하지 않는다. */
+export type IconComponent = ComponentType<{
+    size?: number;
+    color?: string;
+}>;
 export type IconName = "check" | "x" | "plus" | "minus" | "trash" | "pencil" | "search" | "chevron-down" | "chevron-up" | "chevron-left" | "chevron-right" | "arrow-left" | "arrow-right" | "menu" | "settings" | "user" | "mail" | "lock" | "eye" | "eye-off" | "info" | "alert-circle" | "loader" | "external-link" | "home" | "list" | "chart-pie" | "calendar";
 /** Stepper 단계(R28). 지난 · 남은 단계는 `label` 만, 펼친 단계는 `content` 도 보인다. */
 export type StepItem<P extends Platform> = {
@@ -122,14 +127,23 @@ export type Contracts<P extends Platform> = {
     /**
      * 단독 아이콘(N-17). 이름 문자열만 받고 플랫폼 분기는 DS 안에 둔다(C-7c). 색은 Text 와 같은
      * `tone` 이다. `label` 이 있으면 의미 있는 그림으로 읽히고, 없으면 꾸밈이라 보조 기술에서 숨긴다.
+     * `svg` 는 앱이 준 아이콘 컴포넌트다(`name` 과 함께 줄 수 없다). `variant="soft"` 는 tone 채움 원이다(R29).
+     * 두 갈래가 `name` · `svg` 를 모두 선언해야 한다 — `keyof` 는 유니온의 공통 키만 보므로 한 갈래에만
+     * 키를 더하면 AC-11a · AC-15 순회에서 빠진다.
      */
     Icon: {
-        name: IconName;
         size?: ControlSize;
         tone?: Tone;
+        variant?: "plain" | "soft";
         label?: string;
         className?: string;
-    };
+    } & ({
+        name: IconName;
+        svg?: never;
+    } | {
+        svg: IconComponent;
+        name?: never;
+    });
     Text: {
         children: string | string[];
         tone?: Tone;
