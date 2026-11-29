@@ -321,3 +321,21 @@ Metro 빌드에서는 `withNativewind` 의 `globalClassNamePolyfill: true` 가 `
 
 - `fontWeight` 는 문자열 `"400"` 이 아니라 숫자 `400` 으로 나온다. RN 은 둘 다 받으므로 단언을 숫자로 썼다.
 - 게이트 CSS 는 소스 탐지가 꺼져 있어 DS dist 에 없는 클래스는 생성되지 않는다. (2)(3)(4) 의 probe 클래스는 `@source inline("…")` 로 생성시켰다. 소비자 소스가 그 클래스를 쓰는 것과 같은 조건이다.
+
+## R29 착수 게이트 (2026-11-29)
+
+R29 의 RN 착수 게이트 4항목. native 컴포넌트 태스크(20 · 21) 전에 `apps/verify-expo/tests/gate.test.tsx` 의 `R29 게이트 (1)~(4)` 로 측정했다. 버전은 nativewind 5.0.0-preview.4 · react-native-css 3.0.7 · Expo SDK 57. **기기 화면 확인은 하지 않았다** — jest-expo 해석값만 본다. 네 항목 모두 통과했고 native 래퍼 우회는 필요 없었다(`nativeWrapperCss` 무변경).
+
+| 항목 | 판정 | 측정값 |
+|---|---|---|
+| (1) `@theme { --spacing-4: 14px; --text-md: 15px; }` 밀도 | 통과 | `p-4` → `padding` 14, `text-md` → `fontSize` 15. `<Button label="확인" />` 루트 style 이 `"padding(Horizontal\|Inline\|Left)":14` 와 맞고 라벨 `fontSize` 15. 재선언 없는 대조군은 16 · 16 |
+| (2) 줄 높이 | 통과 | 같은 재선언에서 `text-md` → `fontSize` 15 · `lineHeight` 22.5(15 × 1.5) |
+| (3) 앱 색 토큰 `@theme inline { --color-chart-2: var(--chart-2); }` | 통과 | `bg-chart-2` → `backgroundColor` `#eb6834`, 다크 `#d95926`. `text-chart-2` → `color` `#eb6834` |
+| (4) 새 키 | 통과 | `size-9 p-10` → `width` 36 · `height` 36 · `padding` 40. `size-10` → 40 · 40. `bg-warning` → `backgroundColor` `#f54900` (`colors.light.bg.warning` = orange-600 `oklch(64.6% 0.222 41.116)` 의 환산값) |
+
+### 관측
+
+- **`:root` 밀도도 닿는다.** `:root { --spacing-4: 14px; --text-md: 15px; }` 로 줘도 `p-4` → 14, `text-md` → 15 다. 계약은 그대로 `@theme` 로 둔다(decisions-r29 상태 8). `:root` 는 되는 것이 확인됐을 뿐이다.
+- **앱 색은 `@theme inline` 이어야 다크를 따른다.** 비-inline `@theme { --color-chart-2: var(--chart-2); }` 는 유틸리티가 `var(--color-chart-2)` 를 쓰는데, 이 간접 참조가 다크 `@media { :root { --chart-2 } }` 를 따라가지 못한다. 라이트 `#eb6834`, 다크도 `#eb6834` 에 머문다(선언 순서를 바꿔도 같다). `@theme inline` 은 유틸리티가 `var(--chart-2)` 를 직접 써서 다크 `#d95926` 이 나온다. DS 토큰 CSS 가 `--color-surface: var(--bg-surface)` 를 `@theme inline` 으로 내는 것과 같은 이유다. **앱 색 토큰의 계약은 `@theme inline { --color-<이름>: var(--<이름>) }` 로 고정한다.**
+- **DS 컴포넌트 위 앱 색은 클래스 이름 순서가 정한다.** `<Card className="bg-chart-2">` 루트는 DS 색 `#fff`(`bg-surface`), `<Button label="확인" className="bg-chart-2" />` 루트는 앱 색 `#eb6834`(`bg-brand` 를 이김). Tailwind 가 같은 속성 유틸리티를 이름순으로 내므로(`bg-brand` < `bg-chart-2` < `bg-surface`) 앞선 이름의 DS 색이 지고 뒤선 이름이 이긴다. 계약 밖이다(decisions-r29 11). `cn("bg-surface", "bg-chart-2")` 는 `"bg-surface bg-chart-2"` 로 둘 다 남긴다.
+- 게이트 CSS 는 소스 탐지가 꺼져 있어 DS dist 에 없는 클래스(`p-4`, `size-9`, `bg-chart-2` 등)는 `@source inline("…")` 로 생성시켰다. 소비자 소스가 그 클래스를 쓰는 것과 같은 조건이다.

@@ -8,8 +8,11 @@
  *
  * 색 값은 토큰 CSS 의 oklch 를 react-native-css 가 sRGB 로 환산한 결과다.
  */
+import { Button, Card, cn } from "@eeennsu/native";
+import { colors } from "@eeennsu/tokens/brands/base";
 import { cleanup, render, screen } from "@testing-library/react-native";
 import { View as ReactNativeView } from "react-native";
+import type { ReactElement } from "react";
 import { registerCSS } from "react-native-css/jest";
 import { Text, View } from "react-native-css/components";
 
@@ -237,10 +240,10 @@ describe("(9) 테스트 환경 className 해석 — 통과(컴포넌트 출처 �
   });
 });
 
-async function textStyleOf(className: string) {
+async function textStyleOf(className: string, extraCss = "") {
   await cleanup();
   // 탐지 대상 소스가 없어 probe 클래스를 직접 생성시킨다(소비자 소스가 쓴 것과 같다).
-  registerCSS(await compileGlobalCss(`@source inline("${className}");`));
+  registerCSS(await compileGlobalCss(`@source inline("${className}");` + "\n" + extraCss));
   setColorScheme(null);
   await render(<Text testID="probe" className={className} />);
   return screen.getByTestId("probe").props.style;
@@ -283,5 +286,113 @@ describe("R28 게이트 (4) 큰 간격 · text-4xl", () => {
 
   test("text-4xl 은 48 / 56", async () => {
     expect(await textStyleOf("text-4xl")).toMatchObject({ fontSize: 48, lineHeight: 56 });
+  });
+});
+
+// R29 게이트. 밀도(C-5d)는 @theme 로 재선언한다 — dist 에 없는 값이라 probe 클래스는 @source inline 으로 생성시킨다.
+const DENSITY = "@theme { --spacing-4: 14px; --text-md: 15px; }";
+const DENSITY_ROOT = ":root { --spacing-4: 14px; --text-md: 15px; }";
+
+/** DS 컴포넌트 위 앱 색 검증용 — decisions-r29 6절(spendback 방식) 그대로다. */
+const APP_COLOR = `
+:root { --chart-2: #eb6834; }
+@media (prefers-color-scheme: dark) { :root { --chart-2: #d95926; } }
+@theme inline { --color-chart-2: var(--chart-2); }
+@source inline("bg-chart-2 text-chart-2");
+`;
+
+/** DS 컴포넌트를 렌더한 뒤 루트 style 을 읽는다. */
+async function rootStyleOf(ui: ReactElement, extraCss = "") {
+  await cleanup();
+  registerCSS(await compileGlobalCss(extraCss));
+  setColorScheme(null);
+  await render(ui);
+  return (screen.toJSON() as { props: Record<string, unknown> }).props.style;
+}
+
+describe("R29 게이트 (1) 밀도 재선언 — C-5d RN", () => {
+  test("@theme 재선언이 p-4 · text-md 에 닿는다", async () => {
+    expect(
+      await styleOf("p-4", { extraCss: DENSITY + '\n@source inline("p-4");' }),
+    ).toMatchObject({ padding: 14 });
+    expect(await textStyleOf("text-md", DENSITY)).toMatchObject({ fontSize: 15 });
+  });
+
+  test("@theme 재선언이 Button md 의 가로 패딩과 라벨 글자에 닿는다", async () => {
+    const style = await rootStyleOf(<Button label="확인" />, DENSITY);
+    expect(JSON.stringify(style)).toMatch(/"padding(Horizontal|Inline|Left)":14/);
+    expect(screen.getByText("확인").props.style).toMatchObject({ fontSize: 15 });
+  });
+
+  test(":root 재선언은 p-4 · text-md 에 닿는다", async () => {
+    // 관측값: :root 블록은 밀도에 닿는다
+    expect(
+      await styleOf("p-4", { extraCss: DENSITY_ROOT + '\n@source inline("p-4");' }),
+    ).toMatchObject({ padding: 14 });
+    expect(await textStyleOf("text-md", DENSITY_ROOT)).toMatchObject({ fontSize: 15 });
+  });
+
+  test("대조군: 재선언 없으면 p-4 16, text-md 16", async () => {
+    expect(await styleOf("p-4", { extraCss: '@source inline("p-4");' })).toMatchObject({
+      padding: 16,
+    });
+    expect(await textStyleOf("text-md")).toMatchObject({ fontSize: 16 });
+  });
+});
+
+describe("R29 게이트 (2) 밀도와 줄 높이", () => {
+  test("text-md 의 lineHeight 는 재선언한 fontSize 의 1.5배다", async () => {
+    expect(await textStyleOf("text-md", DENSITY)).toMatchObject({ fontSize: 15, lineHeight: 22.5 });
+  });
+});
+
+describe("R29 게이트 (3) 앱 색 토큰", () => {
+  test("bg-chart-2 · text-chart-2 가 생성되고 스킴을 따른다", async () => {
+    expect(await styleOf("bg-chart-2", { extraCss: APP_COLOR })).toEqual({
+      backgroundColor: "#eb6834",
+    });
+    expect(await styleOf("bg-chart-2", { extraCss: APP_COLOR, scheme: "dark" })).toEqual({
+      backgroundColor: "#d95926",
+    });
+    expect(await textStyleOf("text-chart-2", APP_COLOR)).toEqual({ color: "#eb6834" });
+  });
+
+  test("비-inline @theme 은 다크 블록을 따르지 않는다", async () => {
+    const themeOnly = APP_COLOR.replace("@theme inline", "@theme");
+    expect(await styleOf("bg-chart-2", { extraCss: themeOnly })).toEqual({
+      backgroundColor: "#eb6834",
+    });
+    // 관측값: 비-inline @theme 은 var 를 테마 변수에 묶어 다크 블록을 따르지 않는다 — 계약은 @theme inline (R29 게이트 3)
+    expect(await styleOf("bg-chart-2", { extraCss: themeOnly, scheme: "dark" })).toEqual({
+      backgroundColor: "#eb6834",
+    });
+  });
+
+  test("DS 컴포넌트 위 앱 색 — Card · Button", async () => {
+    // 관측값: 승패는 클래스 이름 순서에 달렸다 — 계약 밖(decisions-r29 11)
+    const card = await rootStyleOf(<Card className="bg-chart-2">{null}</Card>, APP_COLOR);
+    expect(card).toMatchObject({ backgroundColor: "#fff" });
+    const button = await rootStyleOf(<Button label="확인" className="bg-chart-2" />, APP_COLOR);
+    expect(button).toMatchObject({ backgroundColor: "#eb6834" });
+    expect(cn("bg-surface", "bg-chart-2")).toBe("bg-surface bg-chart-2");
+  });
+});
+
+describe("R29 게이트 (4) 새 키", () => {
+  test("size-9 p-10 · size-10", async () => {
+    expect(
+      await styleOf("size-9 p-10", { extraCss: '@source inline("size-9 p-10");' }),
+    ).toMatchObject({ width: 36, height: 36, padding: 40 });
+    expect(await styleOf("size-10", { extraCss: '@source inline("size-10");' })).toMatchObject({
+      width: 40,
+      height: 40,
+    });
+  });
+
+  test("bg-warning 이 생성되고 orange-600 이다", async () => {
+    expect(colors.light.bg.warning).toBe("oklch(64.6% 0.222 41.116)"); // primitive.color.orange.600
+    const style = await styleOf("bg-warning", { extraCss: '@source inline("bg-warning");' });
+    expect(style.backgroundColor).toBeDefined();
+    expect(style).toEqual({ backgroundColor: "#f54900" }); // orange-600 의 jest 환산값
   });
 });
