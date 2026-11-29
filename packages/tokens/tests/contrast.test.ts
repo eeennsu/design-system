@@ -81,6 +81,12 @@ const nonTextPairs = (s: Scheme): [string, string, string][] => [
   ["border.focus / bg.surface (포커스 표시)", s.border.focus, s.bg.surface],
   ["bg.brand / bg.canvas (고른 Chip 채움)", s.bg.brand, s.bg.canvas],
   ["bg.brand / bg.surface (고른 Chip 채움)", s.bg.brand, s.bg.surface],
+  ...(["success", "warning", "info"] as const).flatMap((t) => [
+    [`bg.${t} / bg.canvas (R29 상태 채움 — 막대 · 점 · 게이지)`, s.bg[t], s.bg.canvas] as [string, string, string],
+    [`bg.${t} / bg.surface (R29 상태 채움 — 막대 · 점 · 게이지)`, s.bg[t], s.bg.surface] as [string, string, string],
+  ]),
+  ["bg.danger / bg.canvas (R29 상태 채움 — 막대 · 점 · 게이지)", s.bg.danger, s.bg.canvas],
+  ["bg.danger / bg.surface (R29 상태 채움 — 막대 · 점 · 게이지)", s.bg.danger, s.bg.surface],
 ];
 
 describe.each([
@@ -95,7 +101,7 @@ describe.each([
       expect(failing).toEqual([]);
     });
 
-    it(`${scheme}: 포커스 표시와 고른 칩 채움이 3:1 이상이다`, () => {
+    it(`${scheme}: 포커스 표시 · 고른 칩 · 상태 채움이 3:1 이상이다`, () => {
       const failing = nonTextPairs(colors[scheme])
         .map(([name, fg, bg]) => [name, Number(contrast(fg, bg).toFixed(2))] as const)
         .filter(([, ratio]) => ratio < 3);

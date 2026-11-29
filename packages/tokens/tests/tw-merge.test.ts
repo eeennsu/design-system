@@ -14,7 +14,7 @@ const cn = extendTailwindMerge({ override: { theme: twMergeConfig } });
 const cnExtend = extendTailwindMerge({ extend: { theme: twMergeConfig } });
 
 describe("설정이 빌드 산출물에서 나온다", () => {
-  it("색 키가 semantic 26개 + Tailwind 정적 색 3개다 (R28)", () => {
+  it("색 키가 semantic 29개 + 정적 색 3개다 (R29)", () => {
     expect(twMergeConfig.color).toEqual([
       "canvas",
       "surface",
@@ -30,6 +30,9 @@ describe("설정이 빌드 산출물에서 나온다", () => {
       "warning-subtle",
       "info-subtle",
       "danger-subtle",
+      "success",
+      "warning",
+      "info",
       "fg",
       "fg-muted",
       "fg-brand",
@@ -55,6 +58,12 @@ describe("설정이 빌드 산출물에서 나온다", () => {
 });
 
 describe("병합 규칙", () => {
+  it("R29 간격 9 · 10 은 같은 그룹이다", () => {
+    expect(cn("size-9", "size-10")).toBe("size-10");
+    expect(cn("p-4", "p-9")).toBe("p-9");
+    expect(cn("bg-warning", "bg-surface")).toBe("bg-surface");
+  });
+
   it("미등록 spacing 키는 DS 기본값을 밀어내지 않는다", () => {
     expect(cn("mt-4", "mt-5")).toBe("mt-4 mt-5");
   });

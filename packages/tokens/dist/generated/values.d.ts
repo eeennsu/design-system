@@ -7,6 +7,8 @@ export declare const spacing: {
     readonly "4": "16px";
     readonly "6": "24px";
     readonly "8": "32px";
+    readonly "9": "36px";
+    readonly "10": "40px";
     readonly "12": "48px";
     readonly "16": "64px";
     readonly "20": "80px";
@@ -111,6 +113,9 @@ export declare const semanticVariables: {
     readonly "warning-subtle": "--bg-warning-subtle";
     readonly "info-subtle": "--bg-info-subtle";
     readonly "danger-subtle": "--bg-danger-subtle";
+    readonly success: "--bg-success";
+    readonly warning: "--bg-warning";
+    readonly info: "--bg-info";
     readonly fg: "--fg-default";
     readonly "fg-muted": "--fg-muted";
     readonly "fg-brand": "--fg-brand";

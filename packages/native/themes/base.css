@@ -22,6 +22,9 @@
     --bg-warning-subtle: oklch(27.9% 0.077 45.635);
     --bg-info-subtle: oklch(29.3% 0.066 243.157);
     --bg-danger-subtle: oklch(25.8% 0.092 26.042);
+    --bg-success: oklch(62.7% 0.194 149.214);
+    --bg-warning: oklch(64.6% 0.222 41.116);
+    --bg-info: oklch(58.8% 0.158 241.966);
     --fg-default: oklch(96.7% 0.001 286.375);
     --fg-muted: oklch(70.5% 0.015 286.067);
     --fg-brand: oklch(70.7% 0.165 254.624);

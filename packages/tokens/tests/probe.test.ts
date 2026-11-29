@@ -62,6 +62,12 @@ describe("AC-6b 열거 밖 어휘가 무효다 (알려진 동작 1)", () => {
     expect(css).toContain("--font-weight-semibold: 600");
   });
 
+  it("R29 상태 채움과 간격 9 · 10 이 생성된다", async () => {
+    const candidates = ["bg-success", "bg-warning", "bg-info", "size-9", "size-10", "p-10"];
+    const css = await build(candidates);
+    for (const candidate of candidates) expect(hasRule(css, candidate), candidate).toBe(true);
+  });
+
   it("웹 font-weight 는 --tw-font-weight 가 스텝 기본값보다 앞선다 (decisions-r28 7)", async () => {
     const css = await build(["text-lg", "font-bold"]);
     expect(css).toMatch(/\.text-lg\s*\{[^}]*font-weight: var\(--tw-font-weight, var\(--text-lg--font-weight\)\)/);

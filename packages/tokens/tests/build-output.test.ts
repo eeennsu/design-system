@@ -92,7 +92,7 @@ describe("T-N0 native 래퍼 다크 · line-height", () => {
       const nativeDarkMedia = /^ {2}:root \{\n([\s\S]*?)^ {2}\}/m.exec(native)?.[1] ?? "";
 
       const fromClass = declarations(tokenDarkClass);
-      expect(Object.keys(fromClass)).toHaveLength(26);
+      expect(Object.keys(fromClass)).toHaveLength(29);
       expect(declarations(tokenDarkMedia)).toEqual(fromClass);
       expect(declarations(nativeDarkMedia)).toEqual(fromClass);
     });
@@ -163,10 +163,10 @@ describe("토큰 CSS 구조 (§3.11)", () => {
     expect(css).toContain("--font-sans: ");
   });
 
-  it("inline 은 색 26개뿐이다 (§3.7, R28 상태색)", () => {
+  it("inline 은 색 29개뿐이다 (§3.7, R29 상태 채움)", () => {
     const inline = /@theme inline \{\n([\s\S]*?)^\}/m.exec(css)?.[1] ?? "";
     const lines = inline.trim().split("\n");
-    expect(lines).toHaveLength(26);
+    expect(lines).toHaveLength(29);
     for (const line of lines) expect(line.trim()).toMatch(/^--color-[a-z-]+: var\(--(bg|fg|border)-[a-z-]+\);$/);
   });
 

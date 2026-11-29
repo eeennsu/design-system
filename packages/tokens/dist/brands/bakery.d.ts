@@ -20,6 +20,9 @@ export declare const colors: {
             readonly "warning-subtle": "oklch(98% 0.016 73.684)";
             readonly "info-subtle": "oklch(97.7% 0.013 236.62)";
             readonly "danger-subtle": "oklch(97.1% 0.013 17.38)";
+            readonly success: "oklch(52.7% 0.154 150.069)";
+            readonly warning: "oklch(64.6% 0.222 41.116)";
+            readonly info: "oklch(58.8% 0.158 241.966)";
         };
         readonly fg: {
             readonly default: "oklch(21% 0.034 264.665)";
@@ -54,6 +57,9 @@ export declare const colors: {
             readonly "warning-subtle": "oklch(26.6% 0.079 36.259)";
             readonly "info-subtle": "oklch(29.3% 0.066 243.157)";
             readonly "danger-subtle": "oklch(25.8% 0.092 26.042)";
+            readonly success: "oklch(62.7% 0.194 149.214)";
+            readonly warning: "oklch(64.6% 0.222 41.116)";
+            readonly info: "oklch(58.8% 0.158 241.966)";
         };
         readonly fg: {
             readonly default: "oklch(98.5% 0.002 247.839)";

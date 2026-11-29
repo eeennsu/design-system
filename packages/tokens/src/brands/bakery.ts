@@ -21,7 +21,10 @@ export const colors = {
       "success-subtle": "oklch(98.2% 0.018 155.826)",
       "warning-subtle": "oklch(98% 0.016 73.684)",
       "info-subtle": "oklch(97.7% 0.013 236.62)",
-      "danger-subtle": "oklch(97.1% 0.013 17.38)"
+      "danger-subtle": "oklch(97.1% 0.013 17.38)",
+      "success": "oklch(52.7% 0.154 150.069)",
+      "warning": "oklch(64.6% 0.222 41.116)",
+      "info": "oklch(58.8% 0.158 241.966)"
     },
     "fg": {
       "default": "oklch(21% 0.034 264.665)",
@@ -55,7 +58,10 @@ export const colors = {
       "success-subtle": "oklch(26.6% 0.065 152.934)",
       "warning-subtle": "oklch(26.6% 0.079 36.259)",
       "info-subtle": "oklch(29.3% 0.066 243.157)",
-      "danger-subtle": "oklch(25.8% 0.092 26.042)"
+      "danger-subtle": "oklch(25.8% 0.092 26.042)",
+      "success": "oklch(62.7% 0.194 149.214)",
+      "warning": "oklch(64.6% 0.222 41.116)",
+      "info": "oklch(58.8% 0.158 241.966)"
     },
     "fg": {
       "default": "oklch(98.5% 0.002 247.839)",
