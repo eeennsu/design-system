@@ -3,7 +3,7 @@
 [plan.md](plan.md) 를 실행하면서 계획과 갈린 지점, 구현 중 확인한 사실을 모은다.
 스펙 내부 불일치는 plan.md §9 에 있고 이 문서는 **계획 ↔ 구현** 사이만 다룬다.
 
-- 기준일: 2026-11-17
+- 기준일: 2026-11-29
 - 진행: **Phase 0 ~ Phase 7 완료.** 2026-09-24 `@eeennsu/tokens` · `web` · `native` `0.1.0` 을 npm 에 publish 했다
 - v1 이후: 2026-09-24 RN 컴포넌트 4개(Textarea · Label · Badge · Box)를 더한(N-16) `0.2.0` 을 **같은 날 npm 에 publish 했다**(`latest`)
 - v1 이후 두 번째: 2026-09-25 Chip · Icon 과 RN 보정 · 글자 대비를 담은(N-17, 스펙 R25) `0.3.0` 을 **같은 날 npm 에 publish 했다**(`latest`)
@@ -11,6 +11,7 @@
 - v1 이후 네 번째: web · native 패키지 README 에 `## 소비 규칙` 을 실은 `0.4.1` 을 **2026-10-21 npm 에 publish 했다**(`latest`, 코드 무변경). spendback 이 0.4.1 로 올라갔다. my-agent-setup 의 design-flow 라우터가 설치본의 이 절을 읽는다
 - v1 이후 다섯 번째: 웹 전용 컴포넌트 5개(Tabs · Table · CodeBlock · Prose · Collapsible)를 더한(N-19, 스펙 R27) `0.5.0` 을 **2026-10-25 npm 에 publish 했다**(`latest`). 구분선은 사용자 위임으로 지금 값을 받아들였다(N-19)
 - v1 이후 여섯 번째: 모서리 4개 · 표면 관계 재선언 통로(C-5c 열림), 상태색 · 굵기 · 간격 · 큰 제목 · `font-mono` 어휘, Link · Callout · Stepper(웹 · native)와 Collapsible · Prose · Table 보정을 담은(N-20, 스펙 R28) `0.6.0` 을 **2026-11-17 npm 에 publish 했다**(`latest`). web 은 E409 로 한 번 막힌 것처럼 보였으나 이미 staged 상태였고 약 1분 뒤 보였다(F-39)
+- v1 이후 일곱 번째: 웹 패키지 · verify-next · verify-vite 를 레포에서 빼고(마지막 웹 소스는 태그 `web-final-0.6.0`, 로컬 태그 · 아직 push 안 함) 밀도 통로(C-5d) · 앱 색 토큰 · 진한 채움 · Divider · Icon `variant` · `svg` 를 담은(N-21, 스펙 R29) `0.7.0` 을 **2026-11-29 준비했다**(버전 올림 · build · test · `verify:pack` 통과). publish · 태그 push · `npm deprecate` 는 사용자 확인 뒤다
 
 ## 1. 완료 상태
 
@@ -34,6 +35,7 @@
 | v1 이후 | base 토스풍 — 색 · 글자 스텝 · 모서리 · Card · 채움 입력 칸 · RN 글꼴, `fg.brand`, twMerge 정적 색 (N-18, R26) | 완료 · `0.4.0` publish(2026-09-26) | tokens 69 · web 79 · native 26 · verify-expo 50 · verify-next 18 · verify-vite 5 |
 | v1 이후 | 웹 Tabs · Table · CodeBlock · Prose · Collapsible, `/components` 검증 화면 (N-19, R27) | 완료 · `0.5.0` publish(2026-10-25). 구분선 받아들임 | tokens 72 · web 129 · native 26 · verify-expo 50 · verify-next 37(+2 건너뜀) · verify-vite 5. `pnpm verify:pack` 통과 |
 | v1 이후 | 모서리 · 표면 관계 재선언(C-5c), 상태색 · border.surface · 굵기 · 간격 · 큰 제목 · font-mono, Link · Callout · Stepper(웹 · native), Collapsible · Prose · Table 보정 (N-20, R28) | 완료 · `0.6.0` publish(2026-11-17) | tokens 83 · web 181 · native 34 · verify-expo 75 · verify-next 47(+2 건너뜀) · verify-vite 5. `pnpm verify:pack` 통과 |
+| v1 이후 | 웹 제거, tokens 웹 계약 제거, C-5d 밀도 · 앱 색 토큰 · `bg.success`/`warning`/`info` · 간격 9 · 10, Divider · Icon `soft` · `svg` · Text `numberOfLines` (N-21, R29) | 준비 완료 · `0.7.0` publish 전(2026-11-29) | tokens 84 · native 34 · verify-expo 105. `pnpm verify:pack` 통과. web · verify-next · verify-vite 는 없다 |
 
 수동 확인 상태:
 
@@ -354,6 +356,24 @@ Task 1 ~ 14 는 `main` 위에서 제자리로 진행했고 태스크마다 리�
   굵기 값이 build-outputs 에 리터럴인 것, `cssFontStack` 오류 라벨이 sans 고정인 것, tokens 대비 테스트의 `Scheme` 리터럴 타입 tsc 오류(R28 이전부터), bakery `brand-subtle` == `surface-muted`
 - **기기 확인은 하지 않았다.** jest 가 스타일 값과 접근성 속성을 본다. native Stepper 의 `accessible` 없는 루트 View 에 단 `accessibilityLabel` 이 iOS VoiceOver 에 읽히는지는 기기에서 봐야 한다(§4)
 
+### N-21. v1 이후 일곱 번째 — 웹 제거 · 밀도 통로 · 앱 색 · Divider · Icon (0.7.0)
+
+2026-11-29 DS 비교 실험 결과로 웹을 레포에서 뺐고, spendback 이 이미 쓰던 밀도 · 앱 색 · 아이콘 패턴을 계약으로 올렸다. 스펙 R29, 근거는 [decisions-r29.md](decisions-r29.md) 다. 다시 연 닫힌 결정은 셋이다(웹 패키지, 간격 · 타이포 앱 단위 불변, 진한 상태 채움).
+Task 16 ~ 25 는 브랜치 `eeennsu/r29` 에서 진행했고 태스크마다 커밋 하나다.
+
+- **웹 제거(Task 16)**: `packages/web` · `apps/verify-next` · `apps/verify-vite` 를 지웠다. 로컬 태그 `web-final-0.6.0` 이 f5d4438 에 있다(npm `0.6.0` 과 같은 소스, **push 하지 않았다** — Task 26 에서 사용자 확인 뒤).
+  빌드는 웹 래퍼를 내지 않아 산출물이 7개다. `verify-pack` · `version-set` · CI 는 tokens + native 로 줄였고 Playwright 단계를 뺐다. `docs/assets` 의 웹 스크린샷은 스펙 · 게이트 기록이 가리켜 남겼다
+- **tokens 정리(Task 17)**: `Platform = "native"` 하나로 줄이고 웹 계약(`webComponents` · `WebKey` · `TabItem` · `TableColumn` · `TableRow` · 웹 키 10개)과 웹 전용 컴포넌트 JSON 7개를 지웠다. native `dist` 는 0.6.0 과 주석만 다르다
+- **간격 · 진한 채움(Task 18)**: `bg.success`(라이트 green.700, 다크 green.600) · `bg.warning`(orange.600) · `bg.info`(sky.600)를 base · bakery 에 더했다. 도형 채움 전용이고 surface · canvas 와 3:1 이상이다(가장 낮은 값은 base 라이트 warning / canvas 3.26). 간격 `9`(36px) · `10`(40px)을 더했다
+- **게이트(Task 19)**: R29 RN 착수 게이트 4항목을 모두 통과했다([gate-c19.md](gate-c19.md) R29). 밀도 계약은 `@theme` 블록이다(jest 에서 `:root` 도 닿았다). **앱 색 계약은 decisions-r29 6절의 `@theme` 가 아니라 `@theme inline` 으로 바꿨다** — 비-inline 은 다크에서 라이트 값에 머문다(F-40).
+  이름 순서로 Card 는 DS 색을 유지하고 primary Button 은 앱 색을 보인다. native 래퍼 우회는 없다. **기기 화면 확인은 하지 않았다**
+- **Divider · Text(Task 20)**: native Divider(`border.default` 1px 가로선, props `className` 뿐)를 더했다. Text `numberOfLines` 를 C-14 의 예외로 열었다
+- **Icon(Task 21)**: `variant="soft"`(원 지름 32 · 36 · 40)와 `name` 대신 아이콘 컴포넌트를 주는 `svg` prop 을 더했다. 계약 타입 `IconComponent` 는 tokens 에 있고 lucide 에 의존하지 않는다. `name` 과 `svg` 는 정확히 하나만 받는다(타입). verify-expo 가 `lucide-react-native` 1.41.0 을 dependency 로 가진다
+- **verify-expo 화면(Task 22)**: R29 화면과 C-5d 밀도 테스트를 더했다
+- **README · 스펙(Task 23 · 24)**: native README `## 소비 규칙` 에 밀도 · 앱 색 · 진한 채움 · Android 강조색을 실었고, 스펙 R29 개정 요약을 쓰고 웹 조항에 **(R29 폐기)** 를 붙였다
+- **검증 결과**(2026-11-29, Node `v22.23.3`): `pnpm version:set 0.7.0` 로 tokens · native 가 `0.7.0`. `pnpm -r build` 통과(산출물 7개). `pnpm -r test` — tokens 84 · native 34 · verify-expo 105 통과. `pnpm verify:pack` 통과(타르볼 설치 상태에서 verify-expo 105). `ls packages` 는 `native` · `tokens` 뿐이다
+- 남은 것(Task 26, 사용자 확인 뒤): 태그 `web-final-0.6.0` push, main 합치기, `npm login` · `pnpm -r publish --access public`, `npm deprecate @eeennsu/web "<문구>"`. 레포 밖: my-agent-setup design-flow 에 밀도 · 앱 색 · 웹 제거를 알린다
+
 ## 3. 구현 중 확인한 사실
 
 ### F-1. R23 요구 (a) — 비-inline `@theme` 변수도 소비자가 덮을 수 있다
@@ -671,6 +691,36 @@ web 은 다시 내지 않고 기다리자 약 1분 뒤(12:26 UTC) 레지스트�
 E409 가 나면 다시 내지 말고 `https://registry.npmjs.org/@eeennsu%2f<pkg>` 의 `time["<버전>"]` 이 생길 때까지 기다린다.
 npm 공식 문서는 찾지 못했다. 근거는 GitHub 이슈들이다(예: https://github.com/nexus-substrate/nexus-agents/issues/6500 , https://github.com/craftsamo/agent-tool-starter/issues/8 , 확인일 2026-11-17).
 
+### F-40. 앱 색 토큰은 `@theme inline` 이어야 다크를 따른다 (R29 게이트 3, 2026-11-29)
+
+`@theme { --color-chart-2: var(--chart-2); }`(decisions-r29 6절 원문)는 유틸리티가 `var(--color-chart-2)` 를 쓰고, 이 간접 참조가 다크 `@media { :root { --chart-2 } }` 를 따라가지 못한다. 라이트 `#eb6834`, 다크도 `#eb6834` 에 머문다.
+`@theme inline` 은 유틸리티가 `var(--chart-2)` 를 직접 써서 다크 `#d95926` 이 나온다. 근거는 [gate-c19.md](gate-c19.md) R29 절과 `apps/verify-expo/tests/gate.test.tsx` 의 R29 게이트 (3)(비-inline 은 `APP_COLOR.replace("@theme inline", "@theme")` 로 대조)다.
+
+### F-41. react-native-css 는 `border-b border-border` 에 `borderColor` 와 `borderBottomWidth` 를 내고 `my-4` 는 `marginBlock` 으로 낸다 (2026-11-29)
+
+native Divider 단언이 이 값들이다. `border-b border-border` 의 스타일은 `borderBottomWidth: 1` 과 변마다 나뉘지 않은 `borderColor`(`#e5e7eb`)이고, `my-4` 는 `marginTop` · `marginBottom` 이 아니라 `marginBlock: 16` 이다.
+근거는 `apps/verify-expo/tests/ds.test.tsx` 의 Divider 테스트(`borderBottomWidth` · `borderColor` · `marginBlock` 단언)다. 스타일을 `marginTop` 으로 읽는 단언은 실패한다.
+
+### F-42. `--color-success` 같은 색 변수는 `text-*` · `border-*` 클래스도 만든다 (R29)
+
+`bg.success` · `bg.warning` · `bg.info` 를 `--color-success` 등으로 내므로 `bg-success` 외에 `text-success` · `border-warning` 도 생성된다. 채움 전용이라는 것은 이름이 막지 않는 약속이다.
+채움 warning 과 canvas 의 대비는 약 3.26:1 로 글자 기준 4.5 에 못 미친다. native README `## 소비 규칙` 이 글자 색은 `text-fg-*` 나 `tone` 을 쓰라고 적는다.
+
+### F-43. `@eeennsu/web@0.6.0` 은 `@eeennsu/tokens` 를 `0.6.0` 으로 범위 없이 고정한다 (2026-11-29 확인)
+
+출처 `npm view @eeennsu/web@0.6.0 dependencies`, 확인일 2026-11-29. 출력:
+
+```
+{
+  'lucide-react': '1.41.0',
+  '@base-ui/react': '1.8.0',
+  'tailwind-merge': '^3.6.0',
+  '@eeennsu/tokens': '0.6.0'
+}
+```
+
+tokens 가 `0.7.0` 으로 가도 web `0.6.0` 을 쓰는 앱(amulator `site/`)은 tokens `0.6.0` 을 그대로 받는다. 그래서 web 을 unpublish 하지 않고 deprecate 만 한다(decisions-r29 2절).
+
 ## 4. 다음
 
 - **v1 구현과 배포가 끝났다.** npm `0.1.0` (2026-09-24)
@@ -710,5 +760,6 @@ npm 공식 문서는 찾지 못했다. 근거는 GitHub 이슈들이다(예: htt
   - **기기 확인 필요**: 목록 `accessibilityLabel`(루트 View)은 그대로 뒀다. 읽히지 않으면 루트를 `accessible` 로 바꾸지 말고(자식 버튼이 묻힌다) 라벨을 다른 곳으로 옮긴다
   - **AC-23 스크린샷 네 장은 옛 모양이다** — Card 테두리 1px(decisions-r28 2)와 R26 이후 모양이 반영되지 않았다. RN 을 기기에서 찍을 때 웹과 함께 다시 찍는다(F-25)
   - RN 소비 앱은 `0.6.0` 으로 올린 뒤 `font-mono` 를 쓰면 `JetBrainsMono` 글꼴을 등록한다(F-32). 새 `Tone` · `TypographyStep` 으로 전수 맵을 가진 소비자 코드는 컴파일 에러가 난다(알려진 동작 34)
+- `0.7.0`(N-21, R29)은 2026-11-29 준비를 마쳤다(버전 올림 · build · test · `verify:pack` 통과). 남은 것은 N-21 마지막 줄(Task 26, 사용자 확인 뒤). **기기 확인은 하지 않았다** — 밀도 · 앱 색 · Icon `soft` 모양은 jest 값만 봤다
 - 다음 릴리스: `pnpm version:set <v>` → `pnpm -r build` · `pnpm -r test` · `pnpm verify:pack` →
   `npm login` → `pnpm -r publish --access public` (패키지마다 브라우저 인증, F-17)
