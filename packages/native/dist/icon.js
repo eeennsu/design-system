@@ -34,7 +34,7 @@ import { View } from "react-native";
 import { cn } from "./cn.js";
 import { useCssElement } from "react-native-css";
 /**
- * `IconName` → lucide 컴포넌트. 웹(`@eeennsu/web`)의 맵과 같은 28개이며
+ * `IconName` → lucide 컴포넌트. tokens 의 `IconName` 28개이며
  * `Record<IconName, LucideIcon>` 이라 tokens 목록에 이름을 추가하고 한쪽 맵을
  * 빠뜨리면 컴파일 에러가 난다(plan D-8).
  *

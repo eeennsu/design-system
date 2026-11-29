@@ -36,7 +36,7 @@ function Probe({ name }: { name: string }) {
 /**
  * T-R1 검증 화면 (AC-11 RN절 · AC-19 (c) · AC-22 · AC-23 · AC-25 · AC-26 RN절).
  *
- * `apps/verify-next` 의 로그인 화면과 같은 구성이다 — 두 스크린샷을 나란히 놓고
+ * `apps/verify-next`(R29 에 삭제, 태그 `web-final-0.6.0`) 의 로그인 화면과 같은 구성이었다 — 두 스크린샷을 나란히 놓고
  * 색·간격이 같은지 보는 것이 AC-23 의 수동 확인이다. 다크모드 코드는 없다(OS 를 따른다).
  */
 export default function App() {

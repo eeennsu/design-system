@@ -182,27 +182,6 @@ export declare const component: {
         readonly text: "sm";
         readonly radius: "xl";
     };
-    readonly codeBlock: {
-        readonly padding: "4";
-        readonly text: "sm";
-        readonly radius: "lg";
-    };
-    readonly collapsible: {
-        readonly paddingX: "3";
-        readonly paddingY: "2";
-        readonly text: "md";
-        readonly radius: "md";
-    };
-    readonly dialog: {
-        readonly padding: "6";
-        readonly radius: "xl";
-        readonly shadow: "lg";
-        readonly maxWidth: "max-w-md";
-    };
-    readonly drawer: {
-        readonly padding: "6";
-        readonly width: "max-w-sm w-full";
-    };
     readonly icon: {
         readonly size: {
             readonly sm: 16;
@@ -236,28 +215,12 @@ export declare const component: {
         readonly markerWidth: "4";
         readonly text: "md";
     };
-    readonly table: {
-        readonly paddingX: "3";
-        readonly paddingY: "2";
-        readonly text: "sm";
-    };
-    readonly tabs: {
-        readonly paddingX: "4";
-        readonly paddingY: "2";
-        readonly text: "md";
-    };
     readonly textarea: {
         readonly rows: {
             readonly sm: 3;
             readonly md: 5;
             readonly lg: 8;
         };
-    };
-    readonly tooltip: {
-        readonly paddingX: "2";
-        readonly paddingY: "1";
-        readonly text: "sm";
-        readonly radius: "sm";
     };
 };
 //# sourceMappingURL=values.d.ts.map

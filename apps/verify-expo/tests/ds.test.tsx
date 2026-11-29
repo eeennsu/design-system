@@ -35,7 +35,7 @@ import { compileAppCss } from "./gate-css";
 // App 이 import 하는 global.css 는 Metro 용이다. jest 는 compileAppCss 로 따로 등록한다.
 jest.mock("../global.css", () => ({}));
 
-/** 앱 `global.css` 가 재선언한 값. `apps/verify-next` 와 같은 초록이다(C-5b). */
+/** 앱 `global.css` 가 재선언한 값. `apps/verify-next`(R29 에 삭제, 태그 `web-final-0.6.0`)와 같은 초록이다(C-5b). */
 const APP_BRAND_LIGHT = "#11a22f";
 const APP_BRAND_DARK = "#5bbe62";
 

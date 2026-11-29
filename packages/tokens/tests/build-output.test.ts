@@ -219,15 +219,9 @@ describe("component recipe 가 plan §3.8 표와 같다", () => {
     });
     expect(component.icon).toEqual({ size: { sm: 16, md: 20, lg: 24 } });
     expect(component.card).toEqual({ padding: "6", radius: "xl" });
-    expect(component.dialog).toEqual({ padding: "6", radius: "xl", shadow: "lg", maxWidth: "max-w-md" });
-    expect(component.drawer).toEqual({ padding: "6", width: "max-w-sm w-full" });
-    expect(component.tooltip).toEqual({ paddingX: "2", paddingY: "1", text: "sm", radius: "sm" });
-    expect(component.table).toEqual({ paddingX: "3", paddingY: "2", text: "sm" });
-    expect(component.codeBlock).toEqual({ padding: "4", text: "sm", radius: "lg" });
-    expect(component.tabs).toEqual({ paddingX: "4", paddingY: "2", text: "md" });
-    expect(component.collapsible).toEqual({ paddingX: "3", paddingY: "2", text: "md", radius: "md" });
     expect(component.callout).toEqual({ padding: "4", radius: "lg", gap: "3", text: "md" });
     expect(component.stepper).toEqual({ paddingY: "2", gap: "3", markerWidth: "4", text: "md" });
+    expect(Object.keys(component).sort()).toEqual(["badge","button","callout","card","chip","icon","input","stepper","textarea"]);
   });
 
   it("컨트롤 높이는 2 x paddingY + lineHeight + 2 = 30 / 42 / 52 다 (plan D-6, R26 lg)", () => {

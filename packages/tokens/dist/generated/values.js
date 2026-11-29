@@ -257,27 +257,6 @@ export const component = {
         "text": "sm",
         "radius": "xl"
     },
-    "codeBlock": {
-        "padding": "4",
-        "text": "sm",
-        "radius": "lg"
-    },
-    "collapsible": {
-        "paddingX": "3",
-        "paddingY": "2",
-        "text": "md",
-        "radius": "md"
-    },
-    "dialog": {
-        "padding": "6",
-        "radius": "xl",
-        "shadow": "lg",
-        "maxWidth": "max-w-md"
-    },
-    "drawer": {
-        "padding": "6",
-        "width": "max-w-sm w-full"
-    },
     "icon": {
         "size": {
             "sm": 16,
@@ -311,28 +290,12 @@ export const component = {
         "markerWidth": "4",
         "text": "md"
     },
-    "table": {
-        "paddingX": "3",
-        "paddingY": "2",
-        "text": "sm"
-    },
-    "tabs": {
-        "paddingX": "4",
-        "paddingY": "2",
-        "text": "md"
-    },
     "textarea": {
         "rows": {
             "sm": 3,
             "md": 5,
             "lg": 8
         }
-    },
-    "tooltip": {
-        "paddingX": "2",
-        "paddingY": "1",
-        "text": "sm",
-        "radius": "sm"
     }
 };
 //# sourceMappingURL=values.js.map

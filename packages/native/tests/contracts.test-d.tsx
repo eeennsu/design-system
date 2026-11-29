@@ -1,7 +1,7 @@
 /**
  * T-N4 native 타입 테스트 (AC-21 · AC-13 RN 절).
  *
- * 웹 구현과 **같은 계약 맵**을 만족하는지, 그리고 플랫폼 갈래(누름 이벤트)가
+ * tokens 의 **계약 맵**을 만족하는지, 그리고 플랫폼 갈래(누름 이벤트)가
  * 계약대로 갈리는지를 컴파일 결과로 판정한다.
  */
 import type {
@@ -9,6 +9,7 @@ import type {
   ControlSize,
   FocusHandle,
   NativeKey,
+  Platform,
   Size,
   Tone,
   Variant,
@@ -69,20 +70,16 @@ describe("C-17 맵 동등성", () => {
     >();
   });
 
-  it("Chip 은 누름 갈래만 웹과 다르고, Icon 은 웹과 같다(N-17)", () => {
+  it("Chip 은 onPress 갈래다", () => {
     expectTypeOf<Contracts<"native">["Chip"]>().toHaveProperty("onPress");
     expectTypeOf<Contracts<"native">["Chip"]>().not.toHaveProperty("onClick");
-    expectTypeOf<Omit<Contracts<"native">["Chip"], "onPress">>().toEqualTypeOf<
-      Omit<Contracts<"web">["Chip"], "onClick">
-    >();
-    expectTypeOf<Contracts<"native">["Icon"]>().toEqualTypeOf<Contracts<"web">["Icon"]>();
   });
 
-  it("추가한 4개는 웹과 prop 이 같다 — 누름 갈래가 없는 컴포넌트다", () => {
-    expectTypeOf<Contracts<"native">["Textarea"]>().toEqualTypeOf<Contracts<"web">["Textarea"]>();
-    expectTypeOf<Contracts<"native">["Label"]>().toEqualTypeOf<Contracts<"web">["Label"]>();
-    expectTypeOf<Contracts<"native">["Badge"]>().toEqualTypeOf<Contracts<"web">["Badge"]>();
-    expectTypeOf<Contracts<"native">["Box"]>().toEqualTypeOf<Contracts<"web">["Box"]>();
+  it("웹 계약이 없다 (R29)", () => {
+    expectTypeOf<Platform>().toEqualTypeOf<"native">();
+    expectTypeOf<keyof Contracts<"native">>().toEqualTypeOf<NativeKey>();
+    // @ts-expect-error webComponents 는 R29 에 지웠다
+    import("@eeennsu/tokens").then((m) => m.webComponents);
   });
 });
 
@@ -92,21 +89,10 @@ describe("AC-13 RN 절 — 누름 이벤트가 플랫폼 갈래다", () => {
     expectTypeOf<Contracts<"native">["Button"]>().not.toHaveProperty("onClick");
     expectTypeOf<Contracts<"native">["Button"]["onPress"]>().toEqualTypeOf<(() => void) | undefined>();
   });
-
-  it("웹 Button 은 반대다 — 같은 계약 타입의 다른 갈래", () => {
-    expectTypeOf<Contracts<"web">["Button"]>().toHaveProperty("onClick");
-    expectTypeOf<Contracts<"web">["Button"]>().not.toHaveProperty("onPress");
-  });
-
-  it("누름 말고는 웹과 prop 이름이 같다", () => {
-    type NativeButton = Omit<Contracts<"native">["Button"], "onPress">;
-    type WebButton = Omit<Contracts<"web">["Button"], "onClick">;
-    expectTypeOf<NativeButton>().toEqualTypeOf<WebButton>();
-  });
 });
 
 describe("전역 축과 제어 API", () => {
-  it("variant · tone · size 가 웹과 같은 전역 집합이다", () => {
+  it("variant · tone · size 가 전역 집합이다", () => {
     expectTypeOf<Contracts<"native">["Button"]["variant"]>().toEqualTypeOf<Variant | undefined>();
     expectTypeOf<Contracts<"native">["Text"]["tone"]>().toEqualTypeOf<Tone | undefined>();
     expectTypeOf<Contracts<"native">["Text"]["size"]>().toEqualTypeOf<Size | undefined>();
