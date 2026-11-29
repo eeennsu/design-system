@@ -293,7 +293,7 @@ describe("R28 게이트 (4) 큰 간격 · text-4xl", () => {
 const DENSITY = "@theme { --spacing-4: 14px; --text-md: 15px; }";
 const DENSITY_ROOT = ":root { --spacing-4: 14px; --text-md: 15px; }";
 
-/** DS 컴포넌트 위 앱 색 검증용 — decisions-r29 6절(spendback 방식) 그대로다. */
+/** DS 컴포넌트 위 앱 색 검증용 — decisions-r29 6절 방식을 `@theme inline` 으로 맞췄다(R29 게이트 3). */
 const APP_COLOR = `
 :root { --chart-2: #eb6834; }
 @media (prefers-color-scheme: dark) { :root { --chart-2: #d95926; } }

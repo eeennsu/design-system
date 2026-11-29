@@ -324,13 +324,13 @@ Metro 빌드에서는 `withNativewind` 의 `globalClassNamePolyfill: true` 가 `
 
 ## R29 착수 게이트 (2026-11-29)
 
-R29 의 RN 착수 게이트 4항목. native 컴포넌트 태스크(20 · 21) 전에 `apps/verify-expo/tests/gate.test.tsx` 의 `R29 게이트 (1)~(4)` 로 측정했다. 버전은 nativewind 5.0.0-preview.4 · react-native-css 3.0.7 · Expo SDK 57. **기기 화면 확인은 하지 않았다** — jest-expo 해석값만 본다. 네 항목 모두 통과했고 native 래퍼 우회는 필요 없었다(`nativeWrapperCss` 무변경).
+R29 의 RN 착수 게이트 4항목. native 컴포넌트 태스크(20 · 21) 전에 `apps/verify-expo/tests/gate.test.tsx` 의 `R29 게이트 (1)~(4)` 로 측정했다. 버전은 nativewind 5.0.0-preview.4 · react-native-css 3.0.7 · Expo SDK 57. **기기 화면 확인은 하지 않았다** — jest-expo 해석값만 본다. 네 항목 모두 통과했다. 단 (3)은 decisions-r29 6절 원문(비-inline `@theme`)이 다크에서 실패해 계약을 `@theme inline` 으로 맞춘 뒤의 통과다. native 래퍼 우회는 필요 없었다(`nativeWrapperCss` 무변경).
 
 | 항목 | 판정 | 측정값 |
 |---|---|---|
 | (1) `@theme { --spacing-4: 14px; --text-md: 15px; }` 밀도 | 통과 | `p-4` → `padding` 14, `text-md` → `fontSize` 15. `<Button label="확인" />` 루트 style 이 `"padding(Horizontal\|Inline\|Left)":14` 와 맞고 라벨 `fontSize` 15. 재선언 없는 대조군은 16 · 16 |
 | (2) 줄 높이 | 통과 | 같은 재선언에서 `text-md` → `fontSize` 15 · `lineHeight` 22.5(15 × 1.5) |
-| (3) 앱 색 토큰 `@theme inline { --color-chart-2: var(--chart-2); }` | 통과 | `bg-chart-2` → `backgroundColor` `#eb6834`, 다크 `#d95926`. `text-chart-2` → `color` `#eb6834` |
+| (3) 앱 색 토큰 `@theme inline { --color-chart-2: var(--chart-2); }` | 통과(계약을 `@theme inline` 으로 맞춤 — 원문 비-inline `@theme` 은 다크 실패) | `bg-chart-2` → `backgroundColor` `#eb6834`, 다크 `#d95926`. `text-chart-2` → `color` `#eb6834` |
 | (4) 새 키 | 통과 | `size-9 p-10` → `width` 36 · `height` 36 · `padding` 40. `size-10` → 40 · 40. `bg-warning` → `backgroundColor` `#f54900` (`colors.light.bg.warning` = orange-600 `oklch(64.6% 0.222 41.116)` 의 환산값) |
 
 ### 관측
