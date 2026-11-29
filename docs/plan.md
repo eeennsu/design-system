@@ -3,6 +3,7 @@
 - 작성일: 2026-09-05
 - 개정 이력: **v2 (2026-09-05)** — [plan-verification.md](plan-verification.md) 검증 결과 반영. B 2건(F-2 tokens component export 누락, F-4 twMerge `override`), P 21건, N 13건. 사용자 결정 4건(F-1 children `string | string[]`, F-7 컨트롤 투명 테두리, F-9 Expo SDK 57 우선, F-18 ButtonGroup `size` 없음 유지). 각 변경 지점에 `(v2 F-n)` 표기
 - R28 추가(2026-11-15): §4.10 값 · 계약 · 클래스, §6 "R28" 절(`### Task 1` ~ `### Task 15`), §7 · §8 R28 행. 스펙 R28 개정 기준
+- R29 추가(2026-11-29): §6 "R29" 절(`### Task 16` ~ `### Task 26`). R28 과 번호가 겹치지 않게 이어 붙였다(task-brief 스크립트가 번호로 태스크를 찾는다). 설계는 [decisions-r29.md](decisions-r29.md)이고, 이 절 앞의 §1 ~ §5 웹 서술은 R29 뒤로 역사 기록이다
 - 기준 문서: [design-system-spec.md](design-system-spec.md) R23 개정. 결정 근거는 [decisions-r21.md](decisions-r21.md) · [decisions-r22.md](decisions-r22.md) · [decisions-r23.md](decisions-r23.md)이며 이 계획은 닫힌 결정을 다시 열지 않는다
 - 이 문서의 지위: 스펙이 "계획 단계"로 넘긴 항목(토큰 인벤토리·값, 컴포넌트별 축 매트릭스, 오버레이 세부, Stack/Box enum, focus ring 토큰, `IconName` 소스, exports·peer·lockstep 버전, 테스트 러너, 검증 앱 위치, R23 토큰 인벤토리 요구 2건)을 결정하고, 구현 태스크와 AC 매핑을 고정한다. 스펙과 충돌하는 내용이 발견되면 스펙을 고치지 않고 [§9 스펙 수정 필요](#9-스펙-수정-필요)에 모은다
 - npm 스코프는 `@eeennsu`로 확정됐다(2026-09-05 사용자 결정, §8 D-21). 이 문서·코드·검증 앱은 전부 이 문자열을 그대로 쓴다. 자리표시자는 남아 있지 않다
@@ -1388,6 +1389,412 @@ Task 3(게이트)이 끝난 뒤.
 ### Task 15: publish (사용자)
 
 에이전트는 하지 않는다. 사용자가 자기 터미널에서 `npm whoami` → 필요하면 `npm login` → `pnpm -r publish --access public`(패키지마다 브라우저 2FA, F-17 · F-29). publish 뒤 에이전트가 구현 노트에 `0.6.0` publish 날짜를 적는 docs 커밋을 하고, design-flow 쪽에 Task 14의 알림을 전한다.
+
+### R29 — 웹 빼기 · RN 피드백 반영 (`0.7.0`)
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 웹 패키지와 웹 검증 앱을 레포에서 빼고, 첫 RN 소비 앱(spendback) 피드백 7건(밀도 통로 C-5d · 앱 색 토큰 · 진한 상태 채움 · 간격 `9` · `10` · Divider · Icon `soft` · 아이콘 통로 · Text `numberOfLines` · Android 강조색 안내)을 반영해 tokens + native `0.7.0`으로 낸다.
+
+**Architecture:** 웹 빼기가 먼저다 — 태그 → 삭제 · 배포 스크립트 → tokens 웹 계약 정리 → 전체 테스트 통과. 그 위에 토큰 추가(DTCG 소스 → 빌드가 토큰 CSS · native 래퍼 · JS 객체 · `twMergeConfig`를 낸다), RN 착수 게이트(native 구현 앞), native 컴포넌트, 화면 · 테스트, 문서 순이다. 계약은 `packages/tokens/src/contracts.ts` 한 곳이고 이제 native만 구현한다.
+
+**Tech Stack:** pnpm 10.28.1 workspace, TypeScript, Tailwind 4.3.3, tailwind-merge 3, NativeWind 5.0.0-preview.4 · react-native-css 3.0.7, lucide-react-native 1.41.0, Vitest, jest-expo + RNTL 14(Expo SDK 57).
+
+**Spec:** [decisions-r29.md](decisions-r29.md)(승인된 R29 설계, 상태 요약 1 ~ 22와 1 ~ 12절). 스펙 [design-system-spec.md](design-system-spec.md)는 Task 24가 R29로 고친다. 끝남 기준 원본은 [2026-11-29-r29-done.md](2026-11-29-r29-done.md)다.
+
+**설계와 갈린 순서 하나:** decisions-r29 12절은 "착수 게이트 → 토큰 추가" 순이지만 게이트 (4)가 새 키 `9` · `10` · `bg-warning`을 재므로 토큰 추가(Task 18)를 게이트(Task 19) 앞에 둔다. R28도 같은 순서였다. 게이트는 여전히 native 컴포넌트 태스크(20 · 21)보다 앞이다.
+
+#### Global Constraints
+
+- Node 22(`node -v`가 `v22.*`)
+- 이 워크트리(`C:\Users\xxx99\orca\workspaces\design-system\r29`, 브랜치 `eeennsu/r29`)에서 진행한다. 커밋 직전에 `git branch --show-current`가 `eeennsu/r29`인지 본다. 태스크마다 커밋 하나, 제목은 50자 안쪽 명사형(`feat:` · `fix:` · `refactor:` · `chore:` · `docs:`), 끝에 `Co-Authored-By` 줄
+- 닫힌 결정(R21 ~ R28)과 R25 보류(Progress 등 데이터 값 `number` prop)를 열지 않는다. 다시 연 것은 decisions-r29가 적은 셋(웹 패키지, 간격 · 타이포 앱 단위 불변, 진한 상태 채움)뿐이다. `Variant` 4개 · `Tone` 7개 · `IconName` 28개는 그대로다
+- 컴포넌트 클래스는 정적 문자열 리터럴이다(C-4 (2), `packages/native/tests/dist.test.ts`가 템플릿 리터럴을 잡는다). 맵은 `Record<…, string>` 객체로 둔다
+- 생성물(`packages/*/themes/*.css`, `packages/tokens/src/generated`, `packages/tokens/src/brands`)과 `dist`는 추적하되 손으로 고치지 않는다 — `pnpm -r build`가 덮는다
+- 새 의존성을 더하지 않는다. 예외 하나: `apps/verify-expo`가 `lucide-react-native` `1.41.0`(native와 같은 정확한 버전)을 `dependencies`에 더한다(Task 21, 실제 소비 앱처럼 아이콘 통로를 쓰기 위해)
+- `packages/native`의 `react` · `react-native` devDependency는 verify-expo와 정확히 같은 버전이다(N-11). 이 라운드에서 바꾸지 않는다
+- 한 컴포넌트 = 계약 키 하나 · `FC<Props>` 하나, `ref` · `as` · `render` · `style` 없음
+- `docs/assets/`의 웹 스크린샷(`ac23-web-*.png` 등)은 스펙 · 게이트 기록이 가리키므로 지우지 않는다. Task 16 삭제 전에 `pnpm -r test`를 돌리면 verify-next가 `ac23-web-*.png`를 덮어쓰니 `git checkout -- docs/assets`로 되돌린다(F-25)
+- 웹이 "있었다"는 기록(스펙 R28까지의 개정 요약, decisions-r21 ~ r28, 구현 노트 N-1 ~ N-20 · F-1 ~ F-39, plan.md §1 ~ §6의 R28까지)은 고치지 않는다. 사실이 바뀐 문장만 고친다
+- 외부 사실(npm 상태, 패키지 버전)은 출처(명령 · URL)와 확인일을 달아 구현 노트에 적는다
+- 밖으로 나가는 일(태그 push, publish, `npm deprecate`, 이슈 생성)은 Task 26에서만, 사용자 확인 뒤에 한다
+
+#### Review Focus
+
+- **재선언하지 않은 앱의 모양이 그대로다**(실패 조건 3): 토큰 추가와 C-5d가 기본값을 건드리면 안 된다. Task 22가 앱 CSS 기준으로 `p-4` 16 · Button `md` 가로 16 · 세로 8 · `text-md` 16 / 24 · Card `p-6` 24를 대조군으로 본다
+- **웹을 뺀 뒤 native 산출물이 0.6.0과 같다**(실패 조건 2): Task 17 Step 6이 `git diff 6ec2131 -- packages/native/dist packages/native/themes`가 빈 출력인지 본다(`6ec2131`은 0.6.0 publish 기록 커밋이고 그 뒤 소스 변경이 없다)
+- **빌드가 `packages/web`을 다시 만들지 않는다**: 웹 래퍼 생성 코드를 남기면 삭제한 폴더가 빌드마다 되살아난다. Task 16이 `buildOutputs` 경로에 `web/`이 없음을 단언하고 빌드 뒤 `packages/web`이 없는지 본다
+- **Icon에 `name` · `svg`를 함께 주거나 둘 다 빼는 호출**: 타입이 막아야 한다. Task 21이 `@ts-expect-error` 두 줄로 본다
+- **`soft` 원이 세로 부모에서 가로로 늘어나지 않는다**: RN `View`는 세로 부모에서 폭이 늘어나므로 원은 고정 `size-*`로 그린다. Task 21이 `Box` 안 `soft` Icon의 `width` · `height`가 같은지 본다
+
+#### 공통 — 고칠 파일과 확인 명령
+
+native 컴포넌트 태스크(20 · 21)는 계약(`contracts.ts`) · `nativeComponents` · 구현 · `packages/native/src/index.ts` export · `components` 맵 · 타입 테스트(`packages/native/tests/contracts.test-d.tsx`) · 동작 테스트(`apps/verify-expo/tests/ds.test.tsx`, jest)를 한 태스크에 함께 넣는다.
+
+확인 명령(레포 루트): `pnpm -r build` → `pnpm --filter @eeennsu/tokens test` · `pnpm --filter @eeennsu/native test` · `pnpm --filter verify-expo test`(태스크가 고친 패키지만). verify-expo의 `test`는 `tsc --noEmit && jest`다.
+
+### Task 16: 웹 태그와 웹 패키지 · 검증 앱 삭제
+
+**Files:**
+- Delete: `packages/web/`, `apps/verify-next/`, `apps/verify-vite/`
+- Modify: `scripts/verify-pack.mjs`, `scripts/version-set.mjs`, `.github/workflows/ci.yml`, `pnpm-lock.yaml`(`pnpm install`이 고친다)
+- Modify: `packages/tokens/scripts/build-outputs.ts`(`webWrapperCss`와 그 출력 줄), `packages/tokens/scripts/build.ts`(머리 주석의 출력 목록)
+- Test: `packages/tokens/tests/build-output.test.ts`
+
+**Interfaces:**
+- Produces: `buildOutputs()` 출력 7개 — 브랜드마다 `tokens/themes/<b>.css` · `native/themes/<b>.css` · `tokens/src/brands/<b>.ts`, 공통 `tokens/src/generated/values.ts`. 로컬 태그 `web-final-0.6.0`(push는 Task 26)
+
+- [ ] **Step 1: 태그 달기**
+
+삭제 전 HEAD가 0.6.0 publish 소스와 같은지 본다: `git diff 6ec2131 HEAD --stat -- packages apps scripts`가 빈 출력이어야 한다(그 뒤 커밋은 docs뿐이다). 빈 출력이면 `git tag web-final-0.6.0`. 비어 있지 않으면 멈추고 보고한다.
+
+- [ ] **Step 2: 실패하는 테스트로 바꾸기**
+
+`build-output.test.ts`:
+- "산출물 목록"의 기대값을 위 7개 경로(브랜드 순서 base → bakery, 각 브랜드 안 순서는 tokens CSS · native CSS · brands TS)로 바꾸고 이름을 "브랜드당 3개 + 공통 1개 = 7개다"로. 같은 `it`에 `expect(outputs.some((o) => o.path.startsWith("web/"))).toBe(false)`
+- "래퍼 4개도 커밋된 파일과 같다" → "래퍼 2개도 …"
+- `AC-3` describe에서 "web 래퍼: …" `it`을 지우고, "브랜드마다 자기 토큰 파일을 가리킨다"에서 web 줄을 지운다
+- `--font-sans` 테스트의 `expect(output("web/themes/base.css")).not.toContain("--font-sans")` 줄과 "토큰 CSS 와 web 래퍼는 무변경이다" `it`의 web 줄을 지우고 이름을 "토큰 CSS 는 무변경이다 — 배수는 native 래퍼에만 있다"로
+- 파일 머리 주석의 "래퍼 2종"을 "native 래퍼"로
+
+- [ ] **Step 3: 실패 확인**
+
+Run: `pnpm --filter @eeennsu/tokens test`
+Expected: FAIL — 산출물 목록이 9개라 어긋난다
+
+- [ ] **Step 4: 빌드 코드와 삭제**
+
+- `build-outputs.ts`: `webWrapperCss` 함수와 `outputs.push({ path: \`web/themes/${brand}.css\`, … })` 줄을 지운다. `build.ts` 머리 주석에서 `packages/web/themes/<brand>.css` 줄을 지운다
+- `git rm -r packages/web apps/verify-next apps/verify-vite`. 지운 뒤 남은 빈 폴더 · 무시된 산출물(`node_modules`, `.next`, `test-results`)이 있으면 그 세 경로 아래만 지운다
+- `scripts/verify-pack.mjs`: 기본 대상 `["verify-expo"]`, `packages = ["tokens", "native"]`, `["web", "native"]` 반복 두 곳을 `["native"]`로. 머리 주석의 기본값과 "web 타르볼" 예시는 native 기준으로 고친다. 레지스트리 검사 정규식 `!/@eeennsu\/(tokens|web|native)@\d/`는 그대로 둔다 — `@eeennsu/web`이 다시 설치되어도 실패로 잡는다
+- `scripts/version-set.mjs`: `PACKAGES = ["tokens", "native"]`, 주석 "세 패키지" → "두 패키지"
+- `.github/workflows/ci.yml`: Playwright 브라우저 설치 단계와 그 위 주석 두 줄을 지우고, 빌드 순서 주석을 "tokens -> native -> apps"로
+- `pnpm install`(lockfile에서 지운 세 importer가 빠진다). `git diff --stat pnpm-lock.yaml`이 삭제 위주인지 보고, 남은 importer의 버전이 바뀐 줄이 있으면 멈추고 보고한다
+
+- [ ] **Step 5: 통과 확인**
+
+Run: `pnpm -r build` → `pnpm -r test` → `pnpm verify:pack`
+Expected: 전부 PASS. `verify:pack` 끝에 "verify:pack 통과", 타르볼은 tokens · native 둘. 그 뒤 `git status --short packages/web`이 빈 출력(빌드가 폴더를 되살리지 않았다)
+
+- [ ] **Step 6: 커밋**
+
+```bash
+# 지운 세 경로는 Step 4 의 git rm 이 이미 스테이징했다. git add 에 넣으면 pathspec 에러로 전체가 실패한다
+git add -A scripts .github pnpm-lock.yaml packages/tokens
+git status --short   # D packages/web/… 와 위 변경이 함께 스테이징됐는지 본다
+git commit -m "refactor: 웹 패키지 · 웹 검증 앱 삭제"
+```
+
+### Task 17: tokens에서 웹 계약 덜어 내기
+
+**Files:**
+- Modify: `packages/tokens/src/contracts.ts`, `packages/tokens/package.json`(`description`)
+- Delete: `packages/tokens/src/tokens/component/code-block.json` · `collapsible.json` · `dialog.json` · `drawer.json` · `table.json` · `tabs.json` · `tooltip.json`
+- Modify(주석만): `packages/native/src/cn.ts`(6행), `packages/native/src/icon.tsx`(39행), `packages/native/tsconfig.json`(9행), `apps/verify-expo/App.tsx`(39행), `apps/verify-expo/global.css`(6행), `apps/verify-expo/tests/ds.test.tsx`(38행)
+- Test: `packages/native/tests/contracts.test-d.tsx`, `packages/tokens/tests/token-source.test.ts`, `packages/tokens/tests/build-output.test.ts`
+
+**Interfaces:**
+- Produces: `Platform = "native"`. `Contracts<P extends Platform>`는 모양을 유지하고(`Contracts<"native">["Button"]` 호출부 그대로) 키는 native 14개뿐이다. `StepItem<P extends Platform>`도 매개변수를 유지한다. 지우는 export: `webComponents`, `WebKey`, `TabItem`, `TableColumn`, `TableRow`. 남는 export: `NativeKey`, `nativeComponents`, 그 밖 기존 타입 전부. `component` JS 객체에서 `dialog` · `drawer` · `tooltip` · `table` · `codeBlock` · `tabs` · `collapsible` 키가 빠진다
+
+- [ ] **Step 1: 실패하는 테스트로 바꾸기**
+
+- `contracts.test-d.tsx`: "Chip 은 누름 갈래만 웹과 다르고 …" `it`은 `Contracts<"web">` 줄 둘만 지우고 native Chip의 `onPress` 있음 · `onClick` 없음 두 줄은 남긴다(이름은 "Chip 은 onPress 갈래다"). "추가한 4개는 웹과 prop 이 같다" `it`과 "웹 Button 은 반대다", "누름 말고는 웹과 prop 이름이 같다"를 지운다. 대신 `it("웹 계약이 없다 (R29)")` — `expectTypeOf<Platform>().toEqualTypeOf<"native">()`, `expectTypeOf<keyof Contracts<"native">>().toEqualTypeOf<NativeKey>()`(웹 전용 키가 남아 있으면 깨진다), 그리고 `// @ts-expect-error webComponents 는 R29 에 지웠다` 뒤 `import("@eeennsu/tokens").then((m) => m.webComponents)`. "전역 축과 제어 API" describe의 `it("variant · tone · size 가 웹과 같은 전역 집합이다")` 이름에서 "웹과 같은"을 뺀다. 파일 머리 주석의 "웹 구현과 같은 계약 맵"을 "tokens 계약 맵"으로
+- `token-source.test.ts` "component 계층 인벤토리": 기대 키에서 일곱 개를 빼 `["badge","button","callout","card","chip","icon","input","stepper","text","textarea"]`, 이름을 "native 가 쓰는 10개다 (R29 에 웹 전용 7개 삭제)"로
+- `build-output.test.ts` "나머지 컴포넌트": `component.dialog` ~ `component.collapsible` 일곱 줄을 지우고 `expect(Object.keys(component).sort()).toEqual(["badge","button","callout","card","chip","icon","input","stepper","textarea"])` — JS `component` 객체는 `text`를 따로 내므로(`build-outputs.ts` `componentRecipes`) JSON 인벤토리와 달리 9개다
+
+- [ ] **Step 2: 실패 확인**
+
+Run: `pnpm -r build` → `pnpm --filter @eeennsu/tokens test` · `pnpm --filter @eeennsu/native test`
+Expected: FAIL — 인벤토리 17개, `Platform`이 `"web" | "native"`
+
+- [ ] **Step 3: 계약 정리**
+
+`contracts.ts`:
+- `Platform = "native"`. JSDoc은 "구현 플랫폼. R29 에 웹을 뺐다. 매개변수는 호출부(`Contracts<"native">`)를 지키려고 남긴다"
+- `P extends "web" ? A : B` 네 곳을 B로 편다: `Press`는 `{ onPress?: () => void }`(이름 `Press` 그대로, 매개변수 없이), `StepItem`의 `content?: ElementChildren`, `Link`의 `& { onPress: () => void }`, `Callout`의 `children: ElementChildren`
+- 지운다: `ButtonGroup` · `Tooltip` · `Dialog` · `Drawer` · `Form` · `Table` · `CodeBlock` · `Prose` · `Tabs` · `Collapsible` 키, `TabItem` · `TableColumn` · `TableRow`, `webComponents`, `WebKey`. 쓰이지 않게 된 `ReactNode` import도
+- `Contracts` JSDoc의 "웹·RN 구현이 이 맵을 그대로 만족해야 한다(C-17, AC-21)"를 "native 구현이 이 맵을 그대로 만족해야 한다(AC-21). 웹 · native 동등성(C-17)은 R29 에 폐기했다"로. `Press` · `Chip` · `Icon` · `Link` · `IconName`(48 ~ 54행 "웹·RN lucide 버전 … 양쪽 맵 3곳") JSDoc에서 웹 갈래를 설명하는 문장은 사실만 남긴다(`IconName`은 "추가는 tokens + native 맵 2곳")
+- `nativeComponents` JSDoc의 "오버레이 · Form · ButtonGroup 은 v2"는 그대로 둔다
+
+`package.json` `description`: "디자인 시스템 토큰 · 컴포넌트 계약 타입 (React Native)".
+
+- [ ] **Step 4: 컴포넌트 토큰 JSON 삭제와 주석**
+
+일곱 JSON을 `git rm`한다(native `src`가 `component.icon` · `component.textarea`만 읽는 것을 확인했다 — `grep -rn "component\." packages/native/src apps/verify-expo`로 다시 본다). 주석: `cn.ts`는 "웹과 같은 설정 객체" → "tokens 의 `twMergeConfig` 를 그대로 쓴다"; `icon.tsx`는 "웹(`@eeennsu/web`)의 맵과 같은 28개이며" → "tokens 의 `IconName` 28개이며"; `tsconfig.json`은 "tokens 는 NodeNext 다"; verify-expo 세 곳은 "`apps/verify-next`(R29 에 삭제, 태그 `web-final-0.6.0`)" 꼴로 사실만 바꾼다.
+
+- [ ] **Step 5: 통과 확인**
+
+Run: `pnpm -r build` → `pnpm -r test`
+Expected: 전부 PASS
+
+- [ ] **Step 6: native 산출물이 0.6.0과 같은지 확인**
+
+Run: `git diff 6ec2131 --stat -- packages/native/dist packages/native/themes packages/tokens/themes`
+Expected: 바뀐 파일이 `packages/native/dist/cn.*` · `icon.*`뿐이다(Step 4의 주석 — tsc가 JSDoc을 dist에 남긴다). 두 파일의 `git diff 6ec2131 -- <파일>`을 열어 바뀐 줄이 모두 주석 줄인지 본다. themes CSS나 다른 dist 파일이 바뀌었거나 주석 밖 줄이 바뀌었으면 멈추고 보고한다
+
+- [ ] **Step 7: 커밋**
+
+```bash
+git add -A packages/tokens packages/native apps/verify-expo
+git commit -m "refactor: tokens 웹 계약 · 웹 전용 토큰 삭제"
+```
+
+### Task 18: 진한 상태 채움과 간격 키 9 · 10
+
+**Files:**
+- Modify: `packages/tokens/src/tokens/semantic/base.json` · `bakery.json`(light · dark 각각), `packages/tokens/src/tokens/primitive/spacing.json`
+- Test: `packages/tokens/tests/contrast.test.ts` · `tw-merge.test.ts` · `probe.test.ts` · `build-output.test.ts`
+
+**Interfaces:**
+- Produces: `:root` 변수 `--bg-success` · `--bg-warning` · `--bg-info`; 클래스 `bg-success` · `bg-warning` · `bg-info`; JS `colors.<scheme>.bg.success` 등; `--spacing-9: 36px` · `--spacing-10: 40px`, 클래스 `size-9` · `size-10` · `p-9` · `gap-10` 등; `twMergeConfig.spacing`에 `"9"` · `"10"`(0 포함 19키), `twMergeConfig.color` semantic 29개 + 정적 3개
+
+- [ ] **Step 1: 실패하는 테스트 쓰기**
+
+- `contrast.test.ts` `nonTextPairs`에 `(["success", "warning", "info"] as const).flatMap(...)`으로 `bg.<t> / bg.canvas` · `bg.<t> / bg.surface` 여섯 쌍(이름에 "(R29 상태 채움 — 막대 · 점 · 게이지)"), `bg.danger / bg.canvas` · `bg.danger / bg.surface` 두 쌍도 새로 넣는다(토큰은 이미 있지만 같은 용도라 같이 본다). `it` 이름을 "포커스 표시 · 고른 칩 · 상태 채움이 3:1 이상이다"로
+- `tw-merge.test.ts` 색 키 기대 목록에 `"danger-subtle"` 다음 `"success"`, `"warning"`, `"info"`를 넣고 이름을 "semantic 29개 + 정적 색 3개다 (R29)"로. 새 `it("R29 간격 9 · 10 은 같은 그룹이다")` — `cn("size-9", "size-10") === "size-10"`, `cn("p-4", "p-9") === "p-9"`, `cn("bg-warning", "bg-surface") === "bg-surface"`
+- `probe.test.ts` 생성 확인에 `bg-success` · `bg-warning` · `bg-info` · `size-9` · `size-10` · `p-10`. AC-6b 음성 목록에 `9` · `10` 키가 있으면 `mt-5`처럼 여전히 없는 키로 바꾼다
+- `26` 세 곳 → `29`(이름도): `build-output.test.ts`의 다크 선언 개수(`toHaveLength(26)`, "T-N0 native 래퍼 다크" describe)와 "inline 은 색 26개뿐이다" `it`, `token-source.test.ts`의 "semantic 색은 그룹 3개 · 26개다" `it`
+
+- [ ] **Step 2: 실패 확인**
+
+Run: `pnpm --filter @eeennsu/tokens test`
+Expected: FAIL — `s.bg.success` undefined, `size-9` 미생성
+
+- [ ] **Step 3: 값 넣기**
+
+`spacing.json`: `"8"` 다음에 `"9": "36px"`, `"10": "40px"`(키는 숫자 순).
+semantic(두 브랜드 같은 값, 각 파일의 bg 그룹 끝 `danger-subtle` 다음):
+
+| 키 | light | dark |
+| --- | --- | --- |
+| `bg.success` | `{primitive.color.green.700}` | `{primitive.color.green.600}` |
+| `bg.warning` | `{primitive.color.orange.600}` | `{primitive.color.orange.600}` |
+| `bg.info` | `{primitive.color.sky.600}` | `{primitive.color.sky.600}` |
+
+출발값의 canvas · surface 중 낮은 쪽 대비(2026-11-29 계산): base 라이트 4.49 · 3.26 · 3.65, base 다크 5.51 · 4.94 · 4.41, bakery 라이트 4.77 · 3.46 · 3.87, bakery 다크 5.52 · 4.94 · 4.42. 글자 짝(`fg.on-*`)은 더하지 않는다(decisions-r29 7).
+
+- [ ] **Step 4: 통과 확인**
+
+Run: `pnpm -r build` → `pnpm --filter @eeennsu/tokens test` · `pnpm --filter @eeennsu/native test` · `pnpm --filter verify-expo test`
+Expected: 전부 PASS. 대비가 3:1 아래인 쌍이 있으면 그 값만 같은 램프에서 한 단계 옮기고(라이트는 진하게, 다크는 밝게) 위 표를 고친다
+
+- [ ] **Step 5: 커밋**
+
+```bash
+git add packages/tokens packages/native/themes packages/native/dist
+git commit -m "feat: 상태 채움 bg 셋 · 간격 키 9 · 10"
+```
+
+### Task 19: R29 RN 착수 게이트 4항목
+
+native 컴포넌트 태스크(20 · 21)보다 먼저 끝낸다(decisions-r29 11절).
+
+**Files:**
+- Test: `apps/verify-expo/tests/gate.test.tsx`(끝에 `describe("R29 게이트 …")` 넷)
+- Modify: `docs/gate-c19.md`(끝에 `## R29 착수 게이트 (날짜)` 절)
+
+**Interfaces:**
+- Consumes: 기존 헬퍼 `styleOf(className, { extraCss, scheme })` · `textStyleOf(className)`(같은 파일), `compileGlobalCss(extraCss)` · `registerCSS` · `setColorScheme`, `@eeennsu/native`의 `Button` · `Card`, Task 18의 `--spacing-9` · `--spacing-10` · `bg-warning`
+- Produces: 게이트 결과 — Task 22 · 23 · 24가 C-5d 블록(`@theme`인지 `:root`도 되는지)과 앱 색 병합 문구를 이 결과로 쓴다
+
+- [ ] **Step 1: 게이트 테스트 넷 쓰기**
+
+`textStyleOf`는 `extraCss`를 받지 않으므로 `textStyleOf(className, extraCss = "")`로 넓혀 기존 호출을 그대로 둔다(`@source inline` 뒤에 `extraCss`를 붙인다). DS 컴포넌트를 쓰는 항목은 `registerCSS(await compileGlobalCss(extra))` 뒤 `render`하고 `screen.getByText` · `screen.toJSON()`으로 읽는다.
+
+1. 밀도: `D = "@theme { --spacing-4: 14px; --text-md: 15px; }"`
+   - `styleOf("p-4", { extraCss: D + '\n@source inline("p-4");' })` → `padding: 14`(dist 리터럴에 기대지 않게 `@source inline`을 붙인다. 대조군도 같다); `textStyleOf("text-md", D)` → `fontSize: 15`
+   - `<Button label="확인" />`(md, `px-4 py-2`) 루트 style 문자열이 `/"padding(Horizontal|Inline|Left)":14/`, 라벨 `getByText("확인")`의 `fontSize` 15
+   - 같은 값을 `:root { --spacing-4: 14px; --text-md: 15px; }`로 줬을 때 `p-4` · `text-md`를 잰다. 통과 여부를 모르는 항목이라 기대값 14 · 15로 쓰고, 실패하면 관측값으로 바꿔 `// 관측값: :root 블록은 밀도에 닿지 않는다 — 계약은 @theme` 주석을 단다
+   - 대조군: 재선언 없이 `p-4` 16, `text-md` 16
+2. 줄 높이: `textStyleOf("text-md", D)` → `lineHeight: 22.5`(15 × 1.5)
+3. 앱 색 토큰: `C`는 아래 CSS다(decisions-r29 6절의 spendback 방식)
+   ```css
+   :root { --chart-2: #eb6834; }
+   @media (prefers-color-scheme: dark) { :root { --chart-2: #d95926; } }
+   @theme { --color-chart-2: var(--chart-2); }
+   @source inline("bg-chart-2 text-chart-2");
+   ```
+   - `styleOf("bg-chart-2", { extraCss: C })` → `backgroundColor: "#eb6834"`, `scheme: "dark"`면 `"#d95926"`; `textStyleOf("text-chart-2", C)` → `color: "#eb6834"`
+   - DS 컴포넌트 위 앱 색 두 쌍: `<Card className="bg-chart-2">{null}</Card>`(DS 기본 `bg-surface`)와 `<Button label="확인" className="bg-chart-2" />`(primary, DS 기본 `bg-brand`)의 루트 `backgroundColor`. Tailwind는 같은 속성 유틸리티를 이름순으로 내므로(`bg-brand` < `bg-chart-2` < `bg-surface`, 의미 검토 2026-11-29 컴파일 관측) Card는 DS 색 `#fff`, Button은 앱 색 `#eb6834`가 예상이다. 예상값으로 쓰고, 어긋나면 관측값으로 바꾼다. 두 단언 위에 `// 관측값: 승패는 클래스 이름 순서에 달렸다 — 계약 밖(decisions-r29 11)` 주석. 어느 쪽이든 `cn("bg-surface", "bg-chart-2")`가 둘 다 남기는지 같은 `test`에서 `expect(cn("bg-surface", "bg-chart-2")).toBe("bg-surface bg-chart-2")`로 고정한다(`cn`은 `@eeennsu/native` export)
+4. 새 키: `styleOf("size-9 p-10", { extraCss: '@source inline("size-9 p-10");' })` → `width: 36, height: 36, padding: 40`; `styleOf("size-10", …)` → 40; `styleOf("bg-warning", { extraCss: '@source inline("bg-warning");' })`의 `backgroundColor`가 `undefined`가 아니고 `colors.light.bg.warning`(`@eeennsu/tokens/brands/base`)의 jest 환산값과 같다 — 환산값은 실행으로 확정해 상수로 두고 주석에 `orange-600`
+
+- [ ] **Step 2: 실행**
+
+Run: `pnpm -r build` → `pnpm --filter verify-expo test`
+Expected: (1)의 `@theme` · (2) · (3)의 클래스 생성 · (4)는 통과가 목표다. 기대값을 모른다고 적은 두 곳(`:root` 밀도, DS 컴포넌트 위 앱 색 두 쌍)만 관측값으로 바꿀 수 있다. 그 밖이 실패하면 테스트를 고치지 말고 측정값을 기록한다
+
+- [ ] **Step 3: 실패 처리**
+
+- (1)의 `@theme` 밀도가 닿지 않거나 (3)에서 `bg-chart-2`가 생성되지 않으면 **멈추고 사용자에게 가져간다**(C-5d · 앱 색 토큰은 사용자 결정 Q2 · Q6 · Q7). native 태스크를 시작하지 않는다
+- (2) 실패: native 래퍼가 낼 우회 선언이 있으면(T-N0 방식) `nativeWrapperCss`에 넣고 Step 2를 다시 돌린다. 없으면 `gate-c19.md`에 알려진 동작 문장을 적고 멈춰서 보고한다
+- (4) 실패: `spacing.json` · semantic 값을 다시 보고, 생성 문제면 멈추고 보고한다
+
+- [ ] **Step 4: 기록**
+
+`docs/gate-c19.md` 끝에 R29 절: 항목별 통과/실패와 측정값, `:root` 밀도 관측, Card · Button 위 앱 색 관측(이름순 규칙인지), 우회 여부, 버전(nativewind 5.0.0-preview.4 · react-native-css 3.0.7 · Expo SDK 57). 기기 확인은 하지 않았다고 적는다.
+
+- [ ] **Step 5: 커밋**
+
+```bash
+git add apps/verify-expo/tests/gate.test.tsx docs/gate-c19.md
+git commit -m "feat: R29 RN 착수 게이트 4항목"
+```
+
+### Task 20: native Divider와 Text `numberOfLines`
+
+Task 19가 끝난 뒤.
+
+**Files:**
+- Modify: `packages/tokens/src/contracts.ts`(`Divider` 키, `Text`에 `numberOfLines`, `nativeComponents` 끝에 `"Divider"`, JSDoc "RN 구현 14개" → 15개)
+- Create: `packages/native/src/divider.tsx`
+- Modify: `packages/native/src/text.tsx`, `packages/native/src/index.ts`
+- Test: `packages/native/tests/contracts.test-d.tsx`, `apps/verify-expo/tests/ds.test.tsx`
+
+**Interfaces:**
+- Produces:
+  ```ts
+  /** 가로 구분선(R29). 1px `border.default` 선이고 꾸밈이라 보조 기술에서 숨긴다. */
+  Divider: { className?: string };
+  Text: { …기존; numberOfLines?: number };
+  ```
+  `export { Divider }`, `components.Divider`
+
+- [ ] **Step 1: 실패하는 테스트**
+
+타입: "C-17 맵 동등성"의 키 유니온에 `"Divider"`; AC-15 `NumberPropNames` 기대를 `never`에서 `"numberOfLines"`로 바꾸고 이름을 "number 타입 prop 은 Text numberOfLines 하나뿐이다(C-14 R29 예외)"로; `assertType(<Text numberOfLines={1}>x</Text>)`, `// @ts-expect-error Divider 는 children 을 받지 않는다` `assertType(<Divider>{<Text>x</Text>}</Divider>)`.
+jest(`describe("R29 Divider · numberOfLines")`): (1) `<Divider />` 루트 style에 `borderBottomWidth: 1`과 border.default 라이트 환산값(react-native-css가 `borderBottomColor`로 내는지 `borderColor`로 내는지 실행으로 보고 그 키로 단언, F-36), 루트 props `accessibilityElementsHidden: true` · `importantForAccessibility: "no-hide-descendants"`; (2) `<Divider className="my-4" />`의 `marginVertical`(또는 `marginBlock`) 16; (3) `<Text numberOfLines={1}>긴 가맹점 이름</Text>`의 `getByText(…).props.numberOfLines === 1`, `numberOfLines`를 안 주면 `undefined`
+
+- [ ] **Step 2: 실패 확인**
+
+Run: `pnpm -r build` → `pnpm --filter @eeennsu/native test` · `pnpm --filter verify-expo test`
+Expected: FAIL — `Divider` export 없음, `numberOfLines` 타입 에러
+
+- [ ] **Step 3: 구현**
+
+- `divider.tsx`: `react-native-css/components`의 `View`, `className={cn("self-stretch border-b border-border", className)}`(`self-stretch`는 `items-center` 세로 부모에서 폭이 0이 되지 않게 한다 — jest 단언 (1)에 `alignSelf: "stretch"`를 더한다), `accessibilityElementsHidden` · `importantForAccessibility="no-hide-descendants"`. 세로선 · 글자 낀 선 · `tone`은 없다(decisions-r29 9)
+- `text.tsx`: `numberOfLines`를 RN Text에 그대로 넘긴다. JSDoc 한 줄: "줄 수라는 배치 지시라 C-14 의 예외다(R29). 데이터 값 number prop(Progress 등, R25 보류)은 이 예외가 아니다"
+- `index.ts` export · `components` 맵
+
+- [ ] **Step 4: 통과 확인** — Run: Step 2와 같다. Expected: PASS
+
+- [ ] **Step 5: 커밋** — `feat: native Divider · Text numberOfLines`
+
+### Task 21: Icon `soft`와 아이콘 통로
+
+**Files:**
+- Modify: `packages/tokens/src/contracts.ts`(`IconComponent` 타입, `Icon` 계약), `packages/native/src/icon.tsx`
+- Modify: `apps/verify-expo/package.json`(`dependencies`에 `"lucide-react-native": "1.41.0"`), `pnpm-lock.yaml`
+- Test: `packages/native/tests/contracts.test-d.tsx`, `apps/verify-expo/tests/ds.test.tsx`, `apps/verify-expo/tests/gate.test.tsx`(게이트 (3) "DS 가 쓰지 않는 클래스는 생성되지 않는다"의 음성 목록에서 `rounded-full`을 빼고 주석을 "R29 Icon soft 가 다시 쓴다"로. 대신 (3) 양성 쪽에 `expect(hasClass(css, "rounded-full")).toBe(true); // Icon soft (R29)`)
+
+**Interfaces:**
+- Produces:
+  ```ts
+  /** 앱이 Icon 에 직접 주는 아이콘 컴포넌트(R29). tokens 는 lucide 에 의존하지 않는다. */
+  export type IconComponent = ComponentType<{ size?: number; color?: string }>;
+  Icon: {
+    size?: ControlSize;
+    tone?: Tone;
+    variant?: "plain" | "soft";
+    label?: string;
+    className?: string;
+  } & ({ name: IconName; svg?: never } | { svg: IconComponent; name?: never });
+  ```
+  prop 이름은 `svg`다(Frame 의 내부 이름과 같다). 기본 `variant` 는 `"plain"`(지금 모양). Button · Callout 의 `icon?: IconName` 은 그대로다. native `index.ts`가 `export type { IconComponent, StepItem } from "@eeennsu/tokens"`로 타입을 다시 낸다
+
+- [ ] **Step 1: 실패하는 테스트**
+
+타입: `import Utensils from "lucide-react-native/icons/utensils"` 후 `assertType(<Icon svg={Utensils} tone="brand" variant="soft" />)`; `// @ts-expect-error name 과 svg 는 하나만` `assertType(<Icon name="home" svg={Utensils} />)`; `// @ts-expect-error 둘 중 하나는 준다` `assertType(<Icon />)`; `// @ts-expect-error variant 는 plain | soft` `assertType(<Icon name="home" variant="primary" />)`.
+jest(`describe("R29 Icon soft · svg")`):
+1. `<Icon name="home" variant="soft" tone="brand" />` 루트 View style이 `width: 36, height: 36` · `borderRadius: 9999` · `backgroundColor` = brand-subtle 라이트 환산값, svg `stroke`는 DS `fg.brand` 라이트 환산값(verify-expo 앱 CSS는 `--bg-brand`만 덮는다)
+2. `size` 별 지름: `sm` 32 · `md` 36 · `lg` 40(`it.each`)
+3. `tone` 별 채움(`it.each` 일곱): 기준값은 같은 테스트에서 `<Box className="<기대 클래스>">{null}</Box>`를 먼저 렌더해 읽는다(기존 Callout 테스트 방식). `default` · `muted` → `bg-surface-muted`, 나머지 다섯 → `bg-<tone>-subtle`. 상수로 굳히면 `softFills` 매핑이 틀려도 통과하므로 상수를 쓰지 않는다
+4. `<Box><Icon name="home" variant="soft" /></Box>`에서도 Icon 루트 `width`가 숫자 36이다(jest에는 레이아웃이 없어 `width === height` 비교는 둘 다 `undefined`여도 통과하므로 숫자로 본다. 실제로 늘어나지 않는지는 에뮬레이터 확인이다)
+5. `plain`(기본)은 R28과 같다: 루트 style에 `backgroundColor` · `width`가 없다
+6. `<Icon svg={Utensils} tone="muted" />`: 루트 아래 svg `type`이 `"RNSVGSvgView"`, `stroke`가 `DS_FG_MUTED_LIGHT`, `width` 20; `size="lg"`면 24; `label="식비"`면 `getByRole("image", { name: "식비" })`
+
+- [ ] **Step 2: 실패 확인**
+
+`apps/verify-expo/package.json`에 의존성을 더하고 `pnpm install`. Run: `pnpm -r build` → `pnpm --filter @eeennsu/native test` · `pnpm --filter verify-expo test`. Expected: FAIL — `variant` · `svg` 타입 에러
+
+- [ ] **Step 3: 구현**
+
+- `contracts.ts`: `import type { ComponentType, … } from "react"`(의미 검토가 lucide 1.41.0 `LucideIcon`과 `icons/utensils` 타입이 이 타입에 대입되는 것을 확인했다). `Icon` JSDoc에 한 줄: "두 갈래가 `name` · `svg` 를 모두 선언해야 한다 — `keyof` 는 유니온의 공통 키만 보므로 한 갈래에만 키를 더하면 AC-11a · AC-15 순회에서 빠진다"
+- `icon.tsx`: `FrameProps.svg`를 `IconComponent`로. Icon은 `svg ?? icons[name]`로 그림을 고른다(유니온이라 하나만 있다). 클래스 맵 둘과 바탕 하나:
+  - `softBoxes: Record<ControlSize, string> = { sm: "size-8", md: "size-9", lg: "size-10" }` — 아이콘 16 · 20 · 24에 안쪽 여백 8씩
+  - `softFills: Record<Tone, string>` — `default` · `muted`는 `"bg-surface-muted"`, 나머지 다섯은 `"bg-<tone>-subtle"`
+  - `soft`면 `cn(tones[tone], "items-center justify-center rounded-full", softBoxes[size], softFills[tone], className)`, `plain`이면 지금 그대로
+- JSDoc: `soft`는 지름을 `size-*`(간격 토큰)로 정하므로 C-5d 밀도 재선언을 따라 줄고, 안의 아이콘은 JS 숫자라 따라 줄지 않는다. 앱 아이콘은 `lucide-react-native/icons/<이름>` 경로로 import 한다(F-22)
+
+- [ ] **Step 4: 통과 확인** — Run: Step 2와 같다 → `pnpm verify:pack`(verify-expo 새 의존성이 lockfile 없는 설치에서도 풀리는지, F-33). Expected: PASS
+
+- [ ] **Step 5: 커밋**
+
+```bash
+git add packages/tokens/src/contracts.ts packages/tokens/dist packages/native apps/verify-expo pnpm-lock.yaml
+git commit -m "feat: Icon soft · svg 아이콘 통로"
+```
+
+### Task 22: verify-expo 화면과 C-5d 재선언 테스트
+
+**Files:**
+- Modify: `apps/verify-expo/App.tsx`, `apps/verify-expo/tests/ds.test.tsx`
+
+**Interfaces:**
+- Consumes: Task 18 ~ 21의 토큰 · 컴포넌트, Task 19가 정한 밀도 블록(`@theme`), `compileAppCss(extraCss)`
+
+- [ ] **Step 1: 화면** — `App.tsx`에 R29 절: `Divider` 둘(카드 안 줄 사이), `soft` Icon 일곱 tone 한 줄과 `sm` · `md` · `lg` 한 줄, `svg` 통로 아이콘 하나(`lucide-react-native/icons/utensils`, `variant="soft"`, `label="식비"`), `bg-warning` · `bg-success` · `bg-info` 채움 막대(`h-2 rounded-full`, 폭은 `w-24` 등 기존 간격 키), `numberOfLines={1}`인 긴 가맹점 이름 한 줄
+- [ ] **Step 2: 테스트** — `describe("R29 C-5d 밀도 재선언")`: `D = "@theme { --spacing-4: 14px; --spacing-2: 6px; --text-md: 15px; }"`로 `compileAppCss(D)`를 등록하는 `mountWith(ui, extraCss)` 헬퍼(기존 `mount`에 `extraCss` 인자를 더해도 된다). (1) Button md(`px-4 py-2`) 루트 가로 14 · 세로 6, 라벨 `fontSize` 15 · `lineHeight` 22.5; (2) Input `lg`(`px-4 py-3`)의 가로 여백 14; (3) 대조군 — 재선언 없이 같은 Button이 가로 16 · 세로 8, 라벨 16 / 24, Card `padding` 24, `<Box className="p-4">`의 `padding` 16; (4) 기존 `test("App 이 새 조각과 함께 렌더된다")`에 R29 조각 단언 두 줄 — 긴 가맹점 이름 `getByText(…).props.numberOfLines === 1`, `svg` 통로 아이콘에 준 `label`로 `getByRole("image", { name })`(화면을 빼먹으면 깨지게 한다. 이 화면이 사용자가 `soft` 모양을 판단하는 근거다). 앞 태스크가 단언한 것은 반복하지 않는다
+- [ ] **Step 3: 실행** — Run: `pnpm -r build` → `pnpm --filter verify-expo test`. Expected: PASS
+- [ ] **Step 4: 커밋** — `feat: verify-expo R29 화면 · 밀도 재선언 테스트`
+
+### Task 23: native README 소비 규칙
+
+**Files:**
+- Modify: `packages/native/README.md`
+
+- [ ] **Step 1: 다시 쓰기(decisions-r29 10절 전부)**
+  - 첫 문단: 웹 패키지와 공유한다는 문장을 "React Native 앱 공통 디자인 시스템이다. 웹 패키지 `@eeennsu/web` 은 0.6.0 이 마지막이다(R29)"로. 오버레이 · Form 이 v2라는 사실은 남긴다
+  - `### 앱이 바꿀 수 있는 것`: 갈리는 축에 밀도를 더한다. 재선언 묶음에 넷째 "밀도: 간격 18키(`--spacing-1` ~ `--spacing-96`, `0` 제외)와 글자 7스텝 크기(`--text-sm` ~ `--text-4xl`)". 밀도는 Task 19가 확인한 블록(`@theme`)에 DS import **뒤에** 쓴다는 것(import 앞에 쓰면 DS 값이 이겨 조용히 무효다 — 의미 검토 2026-11-29 컴파일 관측), 줄 높이는 배수라 따라오고 `--text-*--line-height` · `--text-*--font-weight`는 계약 밖, Icon 그림 크기는 JS 숫자라 따라 줄지 않는다, 컨트롤 높이는 `py + 줄 높이 + 테두리`라 같이 준다, 바닥 권고(누름 영역 44px 아래는 앱 책임, `1` · `2`와 `12` 이상은 그대로 두기를 권한다) 예시 CSS 한 블록(decisions-r29 5절)
+  - "간격 리듬" 문단의 "간격·글자 스케일은 전 앱이 공유한다"를 C-5d로 고친다
+  - 부딪히는 문장 둘도 고친다: `### 바꾸지 않는 것` 첫 항목의 "내부 형태를 앱 단위로 바꾸는 통로는 없다. 바꿀 수 있는 것은 위 '표면 관계'와 '모서리'의 변수뿐이다"(밀도 재선언으로 함께 바뀌는 것을 더한다), "폰트 패밀리" 항목의 "크기·줄 높이·무게 스케일은 DS 가 갖는다"(크기는 C-5d 로 앱이 덮을 수 있다)
+  - `### 바꾸지 않는 것`: "`@theme` 확장과 새 토큰" 항목을 "앱이 더하는 색 토큰"으로 다시 쓴다 — `:root` · 다크 블록 짝 + `@theme { --color-<이름>: var(--<이름>) }` 예시(decisions-r29 6절), 조건 둘(DS semantic 이름과 겹치지 않기, 스킴별 값이면 두 블록), 앱 색은 앱 자신의 요소에 쓴다. DS 컴포넌트 `className`에 준 앱 색은 Task 19 관측대로 적는다 — 예상대로면 "클래스 이름 순서에 따라 이기기도 지기도 한다(Card 에서는 지고 primary Button 에서는 이긴다). 보장하지 않는다". "간격 · 타이포 · shadow 변수는 재선언 대상이 아니다"를 "shadow 변수는 …"으로. "컴포넌트 치수" 줄에 "밀도 재선언으로 같이 주는 것 말고는"을 붙인다
+  - `### RN 에서만 지켜야 하는 것`에 **Android 강조색** 항목: 재선언은 Android가 그리는 것(스위치 · 커서 · AlertDialog · 날짜 대화상자)과 첫 프레임 창 배경에 닿지 않는다, 앱이 `colors.xml`에 옮겨 적는다, 다크에서 채움 brand가 어두운 대화상자 위에서 흐리면 fg-brand 값을 따로 고른다. 위치는 이 절 하나로 정한다(`### 앱이 바꿀 수 있는 것`의 알려진 동작 11 줄에는 "Android 가 그리는 것은 아래 'Android 강조색'" 한마디만 붙인다)
+  - **0.7.0 에서 달라진 것** 절(0.6.0 절 위): C-5d, 앱 색 토큰, `bg-success` · `bg-warning` · `bg-info`(도형 채움 전용, 위에 글자를 올리지 않는다), 간격 `9` · `10`, Divider, Icon `variant="soft"` · `svg`(앱 아이콘은 `lucide-react-native/icons/<이름>` 경로 import — 목록 파일 import는 아이콘 전부가 번들에 든다), Text `numberOfLines`, 0.6.0에서 없는 클래스라 조용히 무효였던 `size-9` · `p-10` · `bg-warning` 같은 것이 이제 적용된다(이미 붙여 둔 곳은 화면이 바뀐다), `@eeennsu/tokens`에서 웹 계약 export와 `component`의 웹 전용 키 일곱(`dialog` · `drawer` · `tooltip` · `table` · `codeBlock` · `tabs` · `collapsible`)이 빠졌다
+  - "웹과 다르게 동작하는 것" 제목은 그대로 두고 첫 줄에 "웹 패키지(0.6.0)와 비교한 기록이다"
+- [ ] **Step 2: 다듬기** — `korean-humanizer` 스킬로 바뀐 절만 한 번 다듬는다(변수 이름 · 명령 · 클래스 이름은 그대로)
+- [ ] **Step 3: 커밋** — `docs: native README 소비 규칙 R29`
+
+### Task 24: 스펙 R29 개정
+
+**Files:**
+- Modify: `docs/design-system-spec.md`
+
+- [ ] **Step 1: 개정 요약과 이력** — 이력에 R29 한 줄, R28 요약 뒤에 `### R29 개정 요약 (2026-11-29)`: 웹을 뺀 이유(실험 결과 한 문단, 근거 decisions-r29), 패키지 2개, C-5d 신설, 앱 색 토큰(C-5b 보강), 진한 상태 채움, 간격 18키, Divider · Icon `soft` · `svg` · Text `numberOfLines`, Task 19 게이트 결과, 폐기 표시 목록. 끝 줄은 R28처럼 "번호 유지, 삭제 · 재번호 없음"
+- [ ] **Step 2: Goal · 범위** — Goal 첫 문단을 decisions-r29 3절 네 줄대로 다시 쓴다(React Native 디자인 시스템, npm 패키지 2개, 재선언으로 인상을 정한다, 웹은 실험 결과로 뺐다, "Next 프로젝트 5개의 드리프트"는 더 이 레포가 푸는 문제가 아니다). Non-Goals에 "새 웹 프로젝트의 출발점"과 "밀도 프리셋"
+- [ ] **Step 3: 조항 고치기** — C-5a(남는 불변은 폰트 패밀리와 component 계층), C-5d 신설(decisions-r29 5절 계약 · 블록 · 바닥), C-5b에 앱 색 토큰(6절), C-8 · AC-9에 "Icon `variant`(`plain | soft`)는 의도 축이 아니라 모양 축이라 전역 `Variant`와 별개다(R29)" — decisions-r29 15가 고른 이름이 C-8 "variant 4개 고정"과 부딪히는 것을 이 예외 문장으로 푼다, C-14에 `numberOfLines` 예외(9절), C-19에 R29 게이트, AC-6b(간격 9 · 10, `bg-success` · `bg-warning` · `bg-info`), AC-20(native 15개, Divider), AC-26(RN (f) 밀도 재선언). 알려진 동작 14(앱마다 갈리는 축에 밀도)와 39부터 새 항목: 앱 색을 DS 컴포넌트 `className`에 줬을 때(Task 19 관측), Icon 그림 크기는 밀도를 따르지 않는다, Android 강조색
+- [ ] **Step 4: 폐기 표시** — 웹 조항 줄 머리에 **(R29 폐기)**: Topology의 `components`, AC-7 ~ AC-15(native에도 걸리는 문장이 있는 항목은 **(R29 폐기 — 웹 부분)**으로 두고 RN 문장을 남긴다), AC-16 ~ AC-19의 웹 부분, C-17의 웹 · native 동등성(native 맵 테스트는 남는다), 웹 전용 알려진 동작. 번호를 바꾸지 않는다. 고른 목록을 Step 1 요약의 폐기 표시 목록에 그대로 싣는다
+- [ ] **Step 5: 확인** — Run: `node -e "const s=require('fs').readFileSync('docs/design-system-spec.md','utf8');for(const n of ['AC-7','AC-16','C-17','C-5d','R29 개정 요약'])if(!s.includes(n))throw n;console.log('ok')"`. Expected: `ok`. `git diff --stat docs/design-system-spec.md`에서 삭제 줄이 추가 줄보다 훨씬 적다(지우지 않고 표시한다)
+- [ ] **Step 6: 커밋** — `docs: 스펙 R29 개정`
+
+### Task 25: 구현 기록 · CLAUDE.md · `0.7.0` 준비
+
+**Files:**
+- Modify: `docs/implementation-notes.md`, `CLAUDE.md`, `packages/tokens/package.json` · `packages/native/package.json`(스크립트가 바꾼다)
+
+- [ ] **Step 1: 기록** — 구현 노트: 기준일 · 진행 줄에 R29(웹 삭제, 태그 `web-final-0.6.0`), 완료 표 한 줄, **N-21** 절(태스크별 요약, 게이트 결과, 테스트 수 — tokens · native · verify-expo), 구현 중 확인한 사실은 F-40부터(`npm view @eeennsu/web@0.6.0 dependencies` 결과와 확인일 포함). `CLAUDE.md`는 `writing-for-agents` 스킬을 읽고 고친다: 첫 줄 · 목표 · 범위 · 하지 않는 것(decisions-r29 3절), 문서 목록에 decisions-r29와 "R29 는 §6 Task 16 ~ 26", 현재 기준 문장(R29, `0.7.0`), "현재 코드 상태"에서 `packages/web` · `apps/verify-next` · `apps/verify-vite` 줄을 지우고 native 15개 · 테스트 수, 배포 lockstep "두 패키지", Node 20 · jsdom 줄(웹 테스트 이유)과 `docs/assets` 덮어쓰기 줄(verify-next 이유)을 사실에 맞게
+- [ ] **Step 2: 버전과 전체 확인** — Run: `pnpm version:set 0.7.0` → `pnpm -r build` → `pnpm -r test` → `pnpm verify:pack`. Expected: 전부 통과, 두 패키지 `0.7.0`, `packages/web` 없음
+- [ ] **Step 3: 커밋** — `chore: 0.7.0 준비 · R29 구현 기록`
+
+### Task 26: publish · 태그 push · `npm deprecate` (사용자 확인)
+
+에이전트는 publish와 `npm deprecate`를 하지 않는다(브라우저 2FA, F-17 · F-29). 순서는 이렇다.
+
+1. 브랜치를 main에 합친다(pnpm은 main에서만 publish한다). 합치는 방식은 브랜치 마무리에서 사용자가 고른다
+2. 에이전트가 사용자 확인을 받고 `git push origin web-final-0.6.0`
+3. 사용자가 자기 터미널에서 `npm whoami` → 필요하면 `npm login` → `pnpm -r publish --access public`(tokens · native)
+4. 에이전트가 `npm deprecate` 문구를 제안하고 사용자가 고친다. 제안: `npm deprecate @eeennsu/web "더 이상 관리하지 않습니다. 0.6.0 이 마지막 버전입니다."`. 사용자가 실행한다
+5. 에이전트가 확인한다: `npm view @eeennsu/tokens version` · `npm view @eeennsu/native version`이 `0.7.0`, `npm view @eeennsu/web deprecated`에 문구, 빈 임시 폴더에서 `npm i @eeennsu/web@0.6.0`이 설치된다(경고만 나온다)
+6. 에이전트가 구현 노트에 publish · deprecate 날짜를 적는 docs 커밋을 하고, decisions-r29 "레포 밖 후속" 중 design-flow 세 건(DS 없는 새 웹 프로젝트의 기반 만들기 단계, `rubric.md` 판정 기준 1 ~ 3, 스킬 설명의 "DS(`@eeennsu/web` · `@eeennsu/native`) 소비 프로젝트" 문구)을 한 이슈로 묶어 사용자 확인 뒤 `gh issue create -R eeennsu/my-agent-setup --label enhancement`로 적는다(본문에 계기 한 줄, 회사 이름 없음)
 
 ### Phase 7 — publish
 
