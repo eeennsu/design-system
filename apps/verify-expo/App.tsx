@@ -4,6 +4,7 @@ import {
   Callout,
   Card,
   Chip,
+  Divider,
   Icon,
   Input,
   Label,
@@ -12,6 +13,7 @@ import {
   Stepper,
   Text,
 } from "@eeennsu/native";
+import Utensils from "lucide-react-native/icons/utensils";
 import { useUnstableNativeVariable } from "nativewind";
 import { useState } from "react";
 import { Appearance, Pressable, Text as RNText, ScrollView } from "react-native";
@@ -124,6 +126,36 @@ export default function App() {
           {/* AC-26: 재선언한 변수는 따라가고, 재선언하지 않은 변수는 그대로여야 한다. */}
           <Box className="bg-brand p-8">{null}</Box>
           <Box className="bg-danger p-8">{null}</Box>
+
+          {/* R29: Divider · Icon soft · svg 통로 · 상태 채움 막대 · numberOfLines. 사용자가 soft 모양을 판단하는 화면이다. */}
+          <Card>
+            <Stack className="gap-3">
+              <Text heading="2" size="lg">
+                R29
+              </Text>
+              <Divider />
+              <Stack direction="row" align="center" className="gap-3">
+                <Icon name="home" variant="soft" />
+                <Icon name="list" variant="soft" tone="muted" />
+                <Icon name="chart-pie" variant="soft" tone="brand" />
+                <Icon name="calendar" variant="soft" tone="success" />
+                <Icon name="home" variant="soft" tone="warning" />
+                <Icon name="list" variant="soft" tone="info" />
+                <Icon name="chart-pie" variant="soft" tone="danger" />
+              </Stack>
+              <Stack direction="row" align="center" className="gap-3">
+                <Icon name="home" variant="soft" size="sm" />
+                <Icon name="home" variant="soft" size="md" />
+                <Icon name="home" variant="soft" size="lg" />
+                <Icon svg={Utensils} variant="soft" label="식비" />
+              </Stack>
+              <Divider />
+              <Box className="bg-warning h-2 w-24 rounded-full">{null}</Box>
+              <Box className="bg-success h-2 w-24 rounded-full">{null}</Box>
+              <Box className="bg-info h-2 w-24 rounded-full">{null}</Box>
+              <Text numberOfLines={1}>가맹점 이름이 아주 길어서 한 줄에 다 들어가지 않는 경우의 말줄임 확인용 문장</Text>
+            </Stack>
+          </Card>
 
           <Probe name="--bg-brand" />
           <Probe name="--fg-default" />

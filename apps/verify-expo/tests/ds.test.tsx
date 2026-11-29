@@ -54,9 +54,13 @@ const DS_ON_BRAND_DARK = "#fff";
 const DS_FG_MUTED_LIGHT = "#5a6374"; // gray-550 (R26)
 const DS_FG_MUTED_DARK = "#9f9fa9"; // zinc-400 (R26)
 
-async function mount(ui: ReactElement, scheme: "light" | "dark" = "light"): Promise<void> {
+async function mount(
+  ui: ReactElement,
+  scheme: "light" | "dark" = "light",
+  extraCss = "",
+): Promise<void> {
   await cleanup();
-  registerCSS(await compileAppCss());
+  registerCSS(await compileAppCss(extraCss));
   setColorScheme(scheme);
   await render(ui);
 }
@@ -564,6 +568,41 @@ describe("R28 Text tone · 스텝 · 화면", () => {
     expect(screen.getByText("프로필 내용")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: /완료/ }));
     expect(screen.getByText("계정 내용")).toBeTruthy();
+    // R29 화면 — 사용자가 soft 모양을 판단하는 근거라 빠지면 깨진다
+    expect(screen.getByText(/^가맹점 이름이 아주 길어서/).props.numberOfLines).toBe(1);
+    expect(screen.getByRole("image", { name: "식비" })).toBeTruthy();
+  });
+});
+
+describe("R29 C-5d 밀도 재선언", () => {
+  const D = "@theme { --spacing-4: 14px; --spacing-2: 6px; --text-md: 15px; }";
+  const mountWith = (ui: ReactElement) => mount(ui, "light", D);
+  const flat = () => JSON.stringify(rootStyle());
+
+  test("재선언하면 Button md 여백과 라벨 글자가 따라간다", async () => {
+    await mountWith(<Button label="저장" />);
+    expect(flat()).toMatch(/"padding(Horizontal|Inline|Left)":14/);
+    expect(flat()).toMatch(/"padding(Vertical|Block|Top)":6/);
+    expect(screen.getByText("저장").props.style).toMatchObject({ fontSize: 15, lineHeight: 22.5 });
+  });
+
+  test("Input lg 가로 여백도 따라간다", async () => {
+    await mountWith(<Input label="금액" size="lg" />);
+    expect(JSON.stringify(screen.getByLabelText("금액").props.style)).toMatch(
+      /"padding(Horizontal|Inline|Left)":14/,
+    );
+  });
+
+  test("대조군 — 재선언이 없으면 16 · 8 · 16/24 · Card 24 · p-4 16", async () => {
+    await mount(<Button label="저장" />);
+    expect(flat()).toMatch(/"padding(Horizontal|Inline|Left)":16/);
+    expect(flat()).toMatch(/"padding(Vertical|Block|Top)":8/);
+    expect(screen.getByText("저장").props.style).toMatchObject({ fontSize: 16, lineHeight: 24 });
+
+    await mount(<Card>{null}</Card>);
+    expect(rootStyle()).toMatchObject({ padding: 24 });
+    await mount(<Box className="p-4">{null}</Box>);
+    expect(rootStyle()).toMatchObject({ padding: 16 });
   });
 });
 
