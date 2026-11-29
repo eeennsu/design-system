@@ -11,7 +11,7 @@
 - v1 이후 네 번째: web · native 패키지 README 에 `## 소비 규칙` 을 실은 `0.4.1` 을 **2026-10-21 npm 에 publish 했다**(`latest`, 코드 무변경). spendback 이 0.4.1 로 올라갔다. my-agent-setup 의 design-flow 라우터가 설치본의 이 절을 읽는다
 - v1 이후 다섯 번째: 웹 전용 컴포넌트 5개(Tabs · Table · CodeBlock · Prose · Collapsible)를 더한(N-19, 스펙 R27) `0.5.0` 을 **2026-10-25 npm 에 publish 했다**(`latest`). 구분선은 사용자 위임으로 지금 값을 받아들였다(N-19)
 - v1 이후 여섯 번째: 모서리 4개 · 표면 관계 재선언 통로(C-5c 열림), 상태색 · 굵기 · 간격 · 큰 제목 · `font-mono` 어휘, Link · Callout · Stepper(웹 · native)와 Collapsible · Prose · Table 보정을 담은(N-20, 스펙 R28) `0.6.0` 을 **2026-11-17 npm 에 publish 했다**(`latest`). web 은 E409 로 한 번 막힌 것처럼 보였으나 이미 staged 상태였고 약 1분 뒤 보였다(F-39)
-- v1 이후 일곱 번째: 웹 패키지 · verify-next · verify-vite 를 레포에서 빼고(마지막 웹 소스는 태그 `web-final-0.6.0`, 로컬 태그 · 아직 push 안 함) 밀도 통로(C-5d) · 앱 색 토큰 · 진한 채움 · Divider · Icon `variant` · `svg` 를 담은(N-21, 스펙 R29) `0.7.0` 을 **2026-11-29 준비했다**(버전 올림 · build · test · `verify:pack` 통과). publish · 태그 push · `npm deprecate` 는 사용자 확인 뒤다
+- v1 이후 일곱 번째: 웹 패키지 · verify-next · verify-vite 를 레포에서 빼고(마지막 웹 소스는 태그 `web-final-0.6.0`, 2026-11-29 원격에 push) 밀도 통로(C-5d) · 앱 색 토큰 · 진한 채움 · Divider · Icon `variant` · `svg` 를 담은(N-21, 스펙 R29) `0.7.0` 을 **2026-11-29 npm 에 publish 했다**(`latest`). 같은 날 `@eeennsu/web` 을 deprecate 했다(`0.6.0` 은 경고와 함께 여전히 설치된다)
 
 ## 1. 완료 상태
 
@@ -35,7 +35,7 @@
 | v1 이후 | base 토스풍 — 색 · 글자 스텝 · 모서리 · Card · 채움 입력 칸 · RN 글꼴, `fg.brand`, twMerge 정적 색 (N-18, R26) | 완료 · `0.4.0` publish(2026-09-26) | tokens 69 · web 79 · native 26 · verify-expo 50 · verify-next 18 · verify-vite 5 |
 | v1 이후 | 웹 Tabs · Table · CodeBlock · Prose · Collapsible, `/components` 검증 화면 (N-19, R27) | 완료 · `0.5.0` publish(2026-10-25). 구분선 받아들임 | tokens 72 · web 129 · native 26 · verify-expo 50 · verify-next 37(+2 건너뜀) · verify-vite 5. `pnpm verify:pack` 통과 |
 | v1 이후 | 모서리 · 표면 관계 재선언(C-5c), 상태색 · border.surface · 굵기 · 간격 · 큰 제목 · font-mono, Link · Callout · Stepper(웹 · native), Collapsible · Prose · Table 보정 (N-20, R28) | 완료 · `0.6.0` publish(2026-11-17) | tokens 83 · web 181 · native 34 · verify-expo 75 · verify-next 47(+2 건너뜀) · verify-vite 5. `pnpm verify:pack` 통과 |
-| v1 이후 | 웹 제거, tokens 웹 계약 제거, C-5d 밀도 · 앱 색 토큰 · `bg.success`/`warning`/`info` · 간격 9 · 10, Divider · Icon `soft` · `svg` · Text `numberOfLines` (N-21, R29) | 준비 완료 · `0.7.0` publish 전(2026-11-29) | tokens 84 · native 34 · verify-expo 105. `pnpm verify:pack` 통과. web · verify-next · verify-vite 는 없다 |
+| v1 이후 | 웹 제거, tokens 웹 계약 제거, C-5d 밀도 · 앱 색 토큰 · `bg.success`/`warning`/`info` · 간격 9 · 10, Divider · Icon `soft` · `svg` · Text `numberOfLines` (N-21, R29) | 완료 · `0.7.0` publish · web deprecate(2026-11-29) | tokens 84 · native 34 · verify-expo 105. `pnpm verify:pack` 통과. web · verify-next · verify-vite 는 없다 |
 
 수동 확인 상태:
 
@@ -372,7 +372,8 @@ Task 16 ~ 25 는 브랜치 `eeennsu/r29` 에서 진행했고 태스크마다 커
 - **verify-expo 화면(Task 22)**: R29 화면과 C-5d 밀도 테스트를 더했다
 - **README · 스펙(Task 23 · 24)**: native README `## 소비 규칙` 에 밀도 · 앱 색 · 진한 채움 · Android 강조색을 실었고, 스펙 R29 개정 요약을 쓰고 웹 조항에 **(R29 폐기)** 를 붙였다
 - **검증 결과**(2026-11-29, Node `v22.23.3`): `pnpm version:set 0.7.0` 로 tokens · native 가 `0.7.0`. `pnpm -r build` 통과(산출물 7개). `pnpm -r test` — tokens 84 · native 34 · verify-expo 105 통과. `pnpm verify:pack` 통과(타르볼 설치 상태에서 verify-expo 105). `ls packages` 는 `native` · `tokens` 뿐이다
-- 남은 것(Task 26, 사용자 확인 뒤): 태그 `web-final-0.6.0` push, main 합치기, `npm login` · `pnpm -r publish --access public`, `npm deprecate @eeennsu/web "<문구>"`. 레포 밖: my-agent-setup design-flow 에 밀도 · 앱 색 · 웹 제거를 알린다
+- Task 26(2026-11-29): main 에 fast-forward 로 합친 뒤 build · test · `verify:pack` 과 CI 가 통과했고, `web-final-0.6.0` 태그를 push 했다. 사용자가 자기 터미널에서 `pnpm -r publish --access public`(tokens · native `0.7.0`, 2026-11-29T10:17Z)과 `npm deprecate @eeennsu/web "더 이상 관리하지 않습니다. 0.6.0 이 마지막 버전입니다."` 를 돌렸다. 확인: `npm view` 가 두 패키지 `0.7.0` 과 deprecated 문구를 내고, 빈 폴더에서 `npm i @eeennsu/web@0.6.0` 이 `npm warn deprecated` 경고만 내고 설치된다. 레포 밖 design-flow 후속 세 건은 my-agent-setup 이슈 #7(2026-11-29)이 담고 있다
+- publish 전에 작업 트리가 더러우면 `pnpm -r publish` 가 `ERR_PNPM_GIT_UNCLEAN` 으로 멈춘다. 추적 밖 파일도 센다 — 웹 앱을 지운 뒤 main 체크아웃에 남은 `apps/verify-next/` · `apps/verify-vite/` 빌드 잔재(`.next` · `dist` · `node_modules`)가 걸렸다
 
 ## 3. 구현 중 확인한 사실
 
@@ -760,6 +761,6 @@ tokens 가 `0.7.0` 으로 가도 web `0.6.0` 을 쓰는 앱(amulator `site/`)은
   - **기기 확인 필요**: 목록 `accessibilityLabel`(루트 View)은 그대로 뒀다. 읽히지 않으면 루트를 `accessible` 로 바꾸지 말고(자식 버튼이 묻힌다) 라벨을 다른 곳으로 옮긴다
   - **AC-23 스크린샷 네 장은 옛 모양이다** — Card 테두리 1px(decisions-r28 2)와 R26 이후 모양이 반영되지 않았다. RN 을 기기에서 찍을 때 웹과 함께 다시 찍는다(F-25)
   - RN 소비 앱은 `0.6.0` 으로 올린 뒤 `font-mono` 를 쓰면 `JetBrainsMono` 글꼴을 등록한다(F-32). 새 `Tone` · `TypographyStep` 으로 전수 맵을 가진 소비자 코드는 컴파일 에러가 난다(알려진 동작 34)
-- `0.7.0`(N-21, R29)은 2026-11-29 준비를 마쳤다(버전 올림 · build · test · `verify:pack` 통과). 남은 것은 N-21 마지막 줄(Task 26, 사용자 확인 뒤). **기기 확인은 하지 않았다** — 밀도 · 앱 색 · Icon `soft` 모양은 jest 값만 봤다
+- `0.7.0`(N-21, R29)은 2026-11-29 준비를 마치고 같은 날 사용자가 자기 터미널에서 publish 했고 `@eeennsu/web` 을 deprecate 했다(N-21 Task 26 줄). **기기 확인은 하지 않았다** — 밀도 · 앱 색 · Icon `soft` 모양은 jest 값만 봤다
 - 다음 릴리스: `pnpm version:set <v>` → `pnpm -r build` · `pnpm -r test` · `pnpm verify:pack` →
   `npm login` → `pnpm -r publish --access public` (패키지마다 브라우저 인증, F-17)
