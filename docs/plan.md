@@ -1400,7 +1400,7 @@ Task 3(게이트)이 끝난 뒤.
 
 **Tech Stack:** pnpm 10.28.1 workspace, TypeScript, Tailwind 4.3.3, tailwind-merge 3, NativeWind 5.0.0-preview.4 · react-native-css 3.0.7, lucide-react-native 1.41.0, Vitest, jest-expo + RNTL 14(Expo SDK 57).
 
-**Spec:** [decisions-r29.md](decisions-r29.md)(승인된 R29 설계, 상태 요약 1 ~ 22와 1 ~ 12절). 스펙 [design-system-spec.md](design-system-spec.md)는 Task 24가 R29로 고친다. 끝남 기준 원본은 [2026-11-29-r29-done.md](2026-11-29-r29-done.md)다.
+**Spec:** [decisions-r29.md](decisions-r29.md)(승인된 R29 설계, 상태 요약 1 ~ 22와 1 ~ 12절). 스펙 [design-system-spec.md](design-system-spec.md)는 Task 24가 R29로 고친다. 끝남 기준 원본은 [2026-11-29-r29-done.md](works/repo/r29/2026-11-29-r29-done.md)다.
 
 **설계와 갈린 순서 하나:** decisions-r29 12절은 "착수 게이트 → 토큰 추가" 순이지만 게이트 (4)가 새 키 `9` · `10` · `bg-warning`을 재므로 토큰 추가(Task 18)를 게이트(Task 19) 앞에 둔다. R28도 같은 순서였다. 게이트는 여전히 native 컴포넌트 태스크(20 · 21)보다 앞이다.
 

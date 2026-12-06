@@ -376,7 +376,7 @@ Task 16 ~ 25 는 브랜치 `eeennsu/r29` 에서 진행했고 태스크마다 커
 - **실행 중 혼자 내린 판단 6건**(사용자가 뒤집을 수 있다. 각각 틀렸을 때의 비용을 함께 적는다):
   1. Task 18(토큰)을 19(게이트) 앞에 뒀다. 계획 순서 그대로다. 게이트 (4)가 새 키를 재므로 스펙 12절 순서로는 잴 대상이 없다. 틀리면 게이트 실패 때 토큰 커밋을 되돌린다
   2. Task 26 은 이번 실행에서 디스패치하지 않았다. 1번이 main 머지(브랜치 마무리 몫)이고 나머지는 publish · push · deprecate 같은 밖으로 나가는 일이다. 틀려도 비용이 없다
-  3. 상태 표를 만들지 않았다. `docs/works` · `records/works` 표지 README 가 없고 레포 CLAUDE.md 가 작업 기록 위치를 정하지 않아, done-card 의 상태 표 갱신을 건너뛰었다. 남은 확인은 `docs/2026-11-29-r29-done.md` 의 열린 줄이 전부다. 비용이 적다
+  3. 상태 표를 만들지 않았다. `docs/works` · `records/works` 표지 README 가 없고 레포 CLAUDE.md 가 작업 기록 위치를 정하지 않아, done-card 의 상태 표 갱신을 건너뛰었다. 남은 확인은 `docs/works/repo/r29/2026-11-29-r29-done.md` 의 열린 줄이 전부다. 비용이 적다. 2026-12-06 표지 README(`docs/works/README.md`)를 만들고 R29 기록을 옮겨 상태 표에 올렸다
   4. 앱 색 토큰 계약을 `@theme inline { --color-<이름>: var(--<이름>) }` 으로 바꿨다(F-40). DS 자신이 `@theme inline` 이고 decisions-r29 11절이 계약 문구를 실측에 맞추는 것을 허용한다. 틀리면 README · 스펙 문구 한 줄을 되돌린다. spendback 은 inline 을 더해도 동작한다
   5. 마지막 리뷰 수정에 Important 2건과 Minor 1 ~ 5 를 넣고, Minor 6(README 에서 "앱이 더하는 색 토큰" 절이 "바꾸지 않는 것" 제목 아래 있어 금지로 읽힐 수 있다)은 그대로 뒀다. 계획이 정한 구조다. 틀리면 `0.7.1` 에서 절 하나를 옮긴다
   6. 리뷰어가 "머지 뒤로 미뤄도 됨"이나 "고치지 않음"으로 분류한 미룬 지적은 이 브랜치에서 고치지 않았다. 소비자 행동을 바꾸지 않는 문구다. 틀리면 다음 문서 정리 때 고친다. SDD 진행 기록은 브랜치 마무리 때 지워지므로 목록을 여기 남긴다: README:161 "약 3.26:1" 이 base 라이트 값, border-warning 문구, 간격 불릿의 `bg-warning` 예, 스펙 C-5b 예시의 `@eeennsu/web` import · 이력 숫자 · C-13 Divider 불릿 · 알려진 동작 8 · C-10 의 웹 값 · :184 머리말, CLAUDE.md 게이트 줄 · Node 22 이유 · 문구 맞추기, `contracts.ts` StepItem `P` 설명 없음, 테스트 describe 이름 · Divider 테두리 색이 surface-muted 와 같음 · padding 정규식 끝 열림, `.next` · `playwright-report` 무시 패턴 잔재
