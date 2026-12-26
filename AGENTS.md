@@ -29,7 +29,7 @@ React Native(Expo, RN CLI) 앱 공통 개인 디자인 시스템. Expo 없는 RN
 - 스펙: [docs/design-system-spec.md](docs/design-system-spec.md). 토큰 구조, 컴포넌트 API 계약, 수용 기준이 여기 있다. 현재 기준은 R29 개정이다. 상단 "R21 개정 요약"~"R29 개정 요약"과 Constraints 아래 "알려진 동작(v1)"을 먼저 읽는다. **(R29 폐기)** 표시가 붙은 웹 조항은 기록으로만 남아 있다
 - 결정 대기 1건(R25 보류): 사용률 막대(Progress)처럼 데이터 값 number prop을 열지(C-14 · AC-15와 부딪힌다) 사용자가 판단한다. 지금 열린 number prop 은 줄 수 배치 지시인 Text `numberOfLines` 하나다
 - 결정 근거: [docs/decisions-r21.md](docs/decisions-r21.md), [docs/decisions-r22.md](docs/decisions-r22.md)(C-5b 색 재선언), [docs/decisions-r23.md](docs/decisions-r23.md)(C-5c 연기와 여는 조건), [docs/decisions-r25.md](docs/decisions-r25.md)(첫 RN 소비 앱 반영), [docs/decisions-r26.md](docs/decisions-r26.md)(base 토스풍), [docs/decisions-r27.md](docs/decisions-r27.md)(웹 컴포넌트 5종), [docs/decisions-r28.md](docs/decisions-r28.md)(C-5c · 어휘 · Link · Callout · Stepper), [docs/decisions-r29.md](docs/decisions-r29.md)(웹 제거 · C-5d 밀도 · 앱 색 토큰 · 진한 채움 · Divider · Icon). 스펙 본문은 결과만 싣고 대안 비교·조합 검증은 여기 있다. 닫힌 결정을 다시 열지 않는다
-- 구현 계획: [docs/plan.md](docs/plan.md). 토큰 인벤토리·값, 컴포넌트 축 매트릭스, `Contracts<P>`, 패키지 구성, 태스크와 AC 매핑이 여기 있다. §1 ~ §5 의 웹 서술은 역사 기록이다. 스펙과 어긋나는 지점은 plan.md §9에 모으고 스펙은 고치지 않는다
+- 구현 계획: [docs/plan.md](docs/plan.md). 토큰 인벤토리·값, 컴포넌트 축 매트릭스, `Contracts<P>`, 패키지 구성, 태스크와 AC 매핑이 여기 있다. §1 ~ §5 의 웹 서술은 역사 기록이다. 스펙은 개정(R) 때만 고친다. 구현 중에는 고치지 않고 스펙과 어긋나는 지점을 plan.md §9에 모은다
 - 계획 검증: [docs/plan-verification.md](docs/plan-verification.md). 구현 착수 전 계획을 검증한 기록이고 결과는 plan.md 에 반영돼 있다
 - 게이트 기록: [docs/gate-c19.md](docs/gate-c19.md). NativeWind v5 에서 되는 것과 안 되는 것의 실측 9항목, 고정한 버전, AC-23 웹·RN 비교가 여기 있다
 - 구현 노트: [docs/implementation-notes.md](docs/implementation-notes.md). 완료 상태와 버전별 publish 이력, 계획과 갈린 지점(N-n), 구현 중 확인한 사실(F-n), 남은 일(§4)이 여기 있다. 계획을 다시 읽기 전에 이걸 먼저 본다
